@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GenZ Syar'ie - Platform Edukasi dan Event Islami Interaktif">
+    <meta name="keywords" content="GenZ Syar'ie, Edukasi Islami, Event Islami, Pemuda Hijrah, Kajian Islam">
+    <meta property="og:title" content="GenZ Syar'ie - Event & Edukasi">
+    <meta property="og:description" content="GenZ Syar'ie - Platform Edukasi dan Event Islami Interaktif">
+    <meta property="og:image" content="https://genzsyarie.org/assets/og.png">
+    <meta property="og:url" content="https://genzsyarie.org/">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <title>Dasbor Member - GenZ Syar'ie</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            900: '#134e4a',
+                        },
+                        dark: '#0f172a'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        .tab-btn.active {
+            background-color: #14b8a6 !important;
+            color: #ffffff !important;
+            box-shadow: 0 10px 15px -3px rgba(20, 184, 166, 0.25) !important;
+        }
+        .tab-btn.active:hover {
+            background-color: #0d9488 !important;
+            color: #ffffff !important;
+        }
+    </style>
+    <!-- Supabase CDN & Config -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+</head>
+<body class="font-sans text-slate-600 antialiased bg-slate-50 min-h-screen">
+    <!-- Animated Bouncing Balls Canvas -->
+    <canvas id="bouncing-balls" class="fixed inset-0 w-full h-full pointer-events-none z-[0] opacity-50"></canvas>
+
+    <!-- NAVBAR -->
+    <nav class="fixed w-full bg-white/90 backdrop-blur-md border-b border-slate-100 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <a href="index.html" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
+                    <div class="w-8 h-8 rounded-lg bg-brand-500 text-white flex items-center justify-center font-display font-bold text-lg">G</div>
+                    <span class="font-display font-bold text-xl text-dark tracking-tight">GenZ<span class="text-brand-500">Syar'ie</span></span>
+                </a>
+                
+                <div class="flex items-center space-x-6">
+                    <a href="index.html" class="text-sm font-medium text-slate-600 hover:text-brand-500 transition-colors">Beranda</a>
+                    <div id="navAuthButtons" class="flex items-center gap-2">
+                        <!-- Dinamis via JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- DASHBOARD CONTAINER -->
+    <main class="pt-28 pb-16 relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- SUCCESS REGISTRATION BANNER -->
+        <div id="successRegBanner" class="hidden mb-8"></div>
+
+        <div class="grid lg:grid-cols-4 gap-8">
+            
+            <!-- SIDEBAR NAVIGATION -->
+            <div class="lg:col-span-1">
+                <div class="bg-white/80 backdrop-blur-lg border border-slate-200/60 rounded-3xl p-6 shadow-xl shadow-slate-200/30 space-y-6">
+                    <div class="text-center pb-6 border-b border-slate-100">
+                        <div class="w-20 h-20 bg-brand-50 text-brand-600 rounded-full flex items-center justify-center text-3xl mx-auto mb-4 border border-brand-100 shadow-inner">
+                            <i class="fa-solid fa-user-astronaut"></i>
+                        </div>
+                        <h3 id="userDisplayName" class="font-display font-bold text-lg text-dark truncate">Memuat...</h3>
+                        <p id="userEmailName" class="text-xs text-slate-400 truncate mt-1">...</p>
+                    </div>
+
+                    <!-- NAV LIST -->
+                    <div class="space-y-2">
+                        <button onclick="switchTab('classes')" id="btn-tab-classes" class="tab-btn active w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100">
+                            <i class="fa-solid fa-graduation-cap text-lg"></i>
+                            <span>Kelas Saya</span>
+                        </button>
+                        <button onclick="switchTab('materials')" id="btn-tab-materials" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100">
+                            <i class="fa-solid fa-folder-open text-lg"></i>
+                            <span>Materi & Bonus</span>
+                        </button>
+                        <button onclick="switchTab('profile')" id="btn-tab-profile" class="tab-btn w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100">
+                            <i class="fa-solid fa-user-gear text-lg"></i>
+                            <span>Edit Profil</span>
+                        </button>
+                        <button onclick="handleLogout()" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold text-red-600 hover:bg-red-50/50 transition-all mt-4">
+                            <i class="fa-solid fa-arrow-right-from-bracket text-lg"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MAIN CONTENT AREA -->
+            <div class="lg:col-span-3">
+                <div class="bg-white/80 backdrop-blur-lg border border-slate-200/60 rounded-3xl p-6 md:p-8 shadow-xl shadow-slate-200/30 min-h-[500px]">
+                    
+                    <!-- TAB 1: KELAS SAYA -->
+                    <div id="tab-classes" class="tab-content space-y-6">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                            <div>
+                                <h2 class="font-display font-bold text-2xl text-dark">Kelas Yang Diikuti</h2>
+                                <p class="text-sm text-slate-500 mt-1">Daftar kelas dan program belajar aktif serta konfirmasi pembayaran</p>
+                            </div>
+                            <!-- Mini stats -->
+                            <div class="flex gap-4">
+                                <div class="bg-brand-50 border border-brand-100 px-4 py-2 rounded-2xl text-center">
+                                    <div id="statActiveCount" class="font-display font-extrabold text-brand-600 text-lg">0</div>
+                                    <div class="text-[10px] text-brand-900 font-bold uppercase tracking-wider">Kelas Aktif</div>
+                                </div>
+                                <div class="bg-amber-50 border border-amber-100 px-4 py-2 rounded-2xl text-center">
+                                    <div id="statPendingCount" class="font-display font-extrabold text-amber-600 text-lg">0</div>
+                                    <div class="text-[10px] text-amber-900 font-bold uppercase tracking-wider">Pending</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Loading indicator -->
+                        <div id="classesLoading" class="py-16 text-center">
+                            <i class="fa-solid fa-spinner fa-spin text-3xl text-brand-500 mb-3"></i>
+                            <p class="text-sm text-slate-400">Menghubungkan ke database...</p>
+                        </div>
+
+                        <!-- Empty state -->
+                        <div id="classesEmpty" class="py-16 text-center hidden">
+                            <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center text-2xl mx-auto mb-4">
+                                <i class="fa-solid fa-book-open"></i>
+                            </div>
+                            <h3 class="font-display font-bold text-lg text-dark mb-1">Belum Mengikuti Kelas</h3>
+                            <p class="text-sm text-slate-500 mb-6 max-w-sm mx-auto">Anda belum terdaftar di program atau kelas apa pun. Cari kelas inspiratif di beranda.</p>
+                            <a href="index.html#events" class="inline-flex items-center gap-2 bg-brand-500 hover:bg-brand-600 text-white font-medium px-5 py-2.5 rounded-xl transition-all shadow-lg shadow-brand-500/20 text-sm">
+                                Cari Program Kelas <i class="fa-solid fa-arrow-right text-xs"></i>
+                            </a>
+                        </div>
+
+                        <!-- Card Grid List -->
+                        <div id="classesList" class="grid md:grid-cols-2 gap-6 hidden">
+                            <!-- Dinamis via JS -->
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: MATERI & BONUS -->
+                    <div id="tab-materials" class="tab-content space-y-6 hidden">
+                        <div class="border-b border-slate-100 pb-4">
+                            <h2 class="font-display font-bold text-2xl text-dark">Materi & Akses Kelas</h2>
+                            <p class="text-sm text-slate-500 mt-1">Dapatkan materi, rekaman kelas, link diskusi, dan bonus belajar khusus kelas aktif Anda</p>
+                        </div>
+
+                        <!-- Select Class Selector -->
+                        <div class="space-y-4">
+                            <div>
+                                <label for="classSelector" class="block text-sm font-medium text-slate-700 mb-1.5">Pilih Kelas Aktif</label>
+                                <select id="classSelector" onchange="loadClassResources(this.value)" class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all bg-white shadow-sm font-medium text-slate-700">
+                                    <!-- Dinamis via JS -->
+                                </select>
+                            </div>
+
+                            <!-- Resources Loading -->
+                            <div id="resourcesLoading" class="py-12 text-center hidden">
+                                <i class="fa-solid fa-spinner fa-spin text-2xl text-brand-500 mb-3"></i>
+                                <p class="text-sm text-slate-400">Memuat materi...</p>
+                            </div>
+
+                            <!-- Resources Locked / Empty -->
+                            <div id="resourcesEmpty" class="py-12 text-center">
+                                <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center text-2xl mx-auto mb-4">
+                                    <i class="fa-solid fa-folder-closed"></i>
+                                </div>
+                                <h3 class="font-display font-bold text-lg text-dark mb-1">Materi Belum Terbuka</h3>
+                                <p id="resourcesEmptyText" class="text-sm text-slate-500 max-w-sm mx-auto">Silakan pilih kelas aktif dari menu di atas untuk menampilkan materi belajar Anda.</p>
+                            </div>
+
+                            <!-- Resource Grid List -->
+                            <div id="resourcesContainer" class="space-y-8 hidden">
+                                
+                                <!-- Section: Link Akses Utama -->
+                                <div class="space-y-3">
+                                    <h4 class="font-display font-bold text-dark text-base flex items-center gap-2">
+                                        <i class="fa-solid fa-link text-brand-500"></i> Link Akses Utama
+                                    </h4>
+                                    <div id="linksList" class="grid md:grid-cols-2 gap-4">
+                                        <!-- Dinamis -->
+                                    </div>
+                                </div>
+
+                                <!-- Section: File Download -->
+                                <div class="space-y-3">
+                                    <h4 class="font-display font-bold text-dark text-base flex items-center gap-2">
+                                        <i class="fa-solid fa-file-pdf text-red-500"></i> Materi & File Belajar
+                                    </h4>
+                                    <div id="filesList" class="space-y-3">
+                                        <!-- Dinamis -->
+                                    </div>
+                                </div>
+
+                                <!-- Section: Bonus Belajar -->
+                                <div class="space-y-3">
+                                    <h4 class="font-display font-bold text-dark text-base flex items-center gap-2">
+                                        <i class="fa-solid fa-gift text-amber-500"></i> Bonus Eksklusif
+                                    </h4>
+                                    <div id="bonusesList" class="space-y-3">
+                                        <!-- Dinamis -->
+                                    </div>
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: EDIT PROFIL -->
+                    <div id="tab-profile" class="tab-content space-y-6 hidden">
+                        <div class="border-b border-slate-100 pb-4">
+                            <h2 class="font-display font-bold text-2xl text-dark">Informasi Profil Saya</h2>
+                            <p class="text-sm text-slate-500 mt-1">Perbarui nama lengkap dan nomor WhatsApp aktif Anda untuk memudahkan pendaftaran kelas</p>
+                        </div>
+
+                        <form id="profileForm" class="space-y-5 max-w-xl">
+                            <div>
+                                <label class="block text-sm font-medium text-slate-700 mb-1.5">Email Akun (Tidak dapat diubah)</label>
+                                <input type="email" id="profileEmail" readonly class="w-full px-4 py-3 rounded-2xl border border-slate-200 bg-slate-50 text-slate-400 focus:outline-none" />
+                            </div>
+                            <div>
+                                <label for="profileName" class="block text-sm font-medium text-slate-700 mb-1.5">Nama Lengkap</label>
+                                <input type="text" id="profileName" required class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all" placeholder="Nama lengkap Anda" />
+                            </div>
+                            <div>
+                                <label for="profilePhone" class="block text-sm font-medium text-slate-700 mb-1.5">No. WhatsApp Aktif</label>
+                                <input type="tel" id="profilePhone" required class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all" placeholder="Contoh: 08123456789" />
+                            </div>
+                            <div>
+                                <label for="profileGender" class="block text-sm font-medium text-slate-700 mb-1.5">Jenis Kelamin</label>
+                                <div class="relative">
+                                    <select id="profileGender" class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all appearance-none bg-white cursor-pointer">
+                                        <option value="">-- Pilih Jenis Kelamin --</option>
+                                        <option value="Laki-laki">&#9794; Laki-laki</option>
+                                        <option value="Perempuan">&#9792; Perempuan</option>
+                                    </select>
+                                    <div class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-slate-400">
+                                        <i class="fa-solid fa-chevron-down text-xs"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="profileError" class="text-red-500 text-sm hidden bg-red-50 py-2.5 rounded-xl border border-red-100 px-4"></div>
+                            <div id="profileSuccess" class="text-green-600 text-sm hidden bg-green-50 py-2.5 rounded-xl border border-green-100 px-4"></div>
+
+                            <button type="submit" id="saveProfileBtn" class="bg-brand-500 hover:bg-brand-600 text-white font-semibold px-6 py-3 rounded-2xl transition-all shadow-lg shadow-brand-500/20 flex items-center justify-center gap-2 text-sm">
+                                Simpan Perubahan
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Canvas Animation Script -->
+    <script>
+        const canvas = document.getElementById('bouncing-balls');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        const balls = [];
+        const colors = ['rgba(20, 184, 166, 0.3)', 'rgba(45, 212, 191, 0.3)', 'rgba(52, 211, 153, 0.3)', 'rgba(56, 189, 248, 0.3)'];
+
+        class Ball {
+            constructor() {
+                this.radius = Math.random() * 4 + 2;
+                this.x = Math.random() * (width - this.radius * 2) + this.radius;
+                this.y = Math.random() * (height - this.radius * 2) + this.radius;
+                this.dx = (Math.random() - 0.5) * 1.2;
+                this.dy = (Math.random() - 0.5) * 1.2;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.closePath();
+            }
+            update() {
+                if (this.x + this.radius > width || this.x - this.radius < 0) this.dx = -this.dx;
+                if (this.y + this.radius > height || this.y - this.radius < 0) this.dy = -this.dy;
+                this.x += this.dx;
+                this.y += this.dy;
+                this.draw();
+            }
+        }
+
+        for (let i = 0; i < 40; i++) {
+            balls.push(new Ball());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            balls.forEach(ball => ball.update());
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+
+    <!-- Dashboard Logic Script -->
+    <script>
+
+        let currentUser = null;
+        let userRegistrations = [];
+        let systemSettings = {
+            whatsapp_cs: '628123456789',
+            bank_name: 'BSI (Bank Syariah Indonesia)',
+            bank_account: '711 2233 445',
+            bank_holder: 'GenZ Syar\'ie Indonesia'
+        };
+
+        // Fetch settings from Supabase
+        async function fetchSettings() {
+            try {
+                const { data, error } = await supabase.from('settings').select('*');
+                if (!error && data) {
+                    data.forEach(item => {
+                        systemSettings[item.key] = item.value;
+                    });
+                }
+            } catch (err) {
+                console.error("Gagal memuat pengaturan:", err);
+            }
+        }
+
+        // Copy to clipboard helper
+        function copyTextToClipboard(text, btnEl) {
+            navigator.clipboard.writeText(text).then(() => {
+                const originalHTML = btnEl.innerHTML;
+                btnEl.innerHTML = '<i class="fa-solid fa-check text-green-500 mr-1"></i> <span class="text-[10px] text-green-500 font-bold">Tersalin</span>';
+                btnEl.disabled = true;
+                setTimeout(() => {
+                    btnEl.innerHTML = originalHTML;
+                    btnEl.disabled = false;
+                }, 1500);
+            }).catch(err => {
+                console.error('Gagal menyalin teks:', err);
+            });
+        }
+
+        // Upload receipt to Supabase Storage
+        async function uploadReceipt(regId) {
+            const fileInput = document.getElementById(`receipt-file-${regId}`);
+            if (!fileInput || fileInput.files.length === 0) return;
+            
+            const file = fileInput.files[0];
+            // Validasi file (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert("Ukuran berkas terlalu besar. Maksimal adalah 5MB.");
+                fileInput.value = '';
+                return;
+            }
+
+            // Validasi tipe berkas
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'application/pdf'];
+            if (!allowedTypes.includes(file.type)) {
+                alert("Tipe berkas tidak didukung. Harap unggah gambar (JPG/PNG) atau berkas PDF.");
+                fileInput.value = '';
+                return;
+            }
+
+            const fileExt = file.name.split('.').pop();
+            const fileName = `receipt_${regId}_${Date.now()}.${fileExt}`;
+            const filePath = fileName;
+
+            const containerEl = fileInput.parentElement;
+            const uploadBtn = containerEl.querySelector('button');
+            const originalHTML = uploadBtn.innerHTML;
+            uploadBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5"></i> Mengunggah...';
+            uploadBtn.disabled = true;
+
+            try {
+                // STEP 1: Upload ke Storage
+                const { data: uploadData, error: uploadError } = await supabase.storage
+                    .from('receipts')
+                    .upload(filePath, file, { cacheControl: '3600', upsert: true });
+
+                if (uploadError) {
+                    throw new Error('Gagal upload ke Storage: ' + uploadError.message);
+                }
+
+                // STEP 2: Dapatkan public URL
+                const { data: urlData } = supabase.storage.from('receipts').getPublicUrl(filePath);
+                const publicUrl = urlData.publicUrl;
+
+                // STEP 3: Update tabel registrations
+                const { error: updateError } = await supabase
+                    .from('registrations')
+                    .update({ receipt_url: publicUrl })
+                    .eq('id', regId);
+
+                if (updateError) {
+                    throw new Error('Gagal update tabel registrations: ' + updateError.message);
+                }
+
+                alert('Bukti transfer berhasil diunggah! Pendaftaran Anda kini menunggu konfirmasi admin.');
+                await fetchUserRegistrations();
+                
+                const banner = document.getElementById('successRegBanner');
+                if (banner && !banner.classList.contains('hidden')) {
+                    banner.innerHTML = '';
+                    banner.classList.add('hidden');
+                }
+            } catch (err) {
+                console.error('Upload receipt failed:', err);
+                alert('Error: ' + (err.message || 'Error tidak diketahui'));
+                uploadBtn.innerHTML = originalHTML;
+                uploadBtn.disabled = false;
+                fileInput.value = '';
+            }
+        }
+
+        // Inisialisasi & Cek Sesi
+        async function initDashboard() {
+            try {
+                // Load settings first
+                await fetchSettings();
+
+                const { data: { session } } = await supabase.auth.getSession();
+                if (!session) {
+                    // Redirect jika belum login
+                    window.location.href = 'login.html?redirect=dashboard.html';
+                    return;
+                }
+
+                currentUser = session.user;
+                
+                // Set Header info user
+                const displayName = currentUser.user_metadata?.full_name || currentUser.email.split('@')[0];
+                document.getElementById('userDisplayName').textContent = displayName;
+                document.getElementById('userEmailName').textContent = currentUser.email;
+
+                // Set Navbar
+                const navAuth = document.getElementById('navAuthButtons');
+                navAuth.innerHTML = `
+                    <span class="text-xs font-semibold bg-brand-50 text-brand-600 px-3 py-1.5 rounded-full border border-brand-100">Member</span>
+                `;
+
+                // Set profile form default values
+                document.getElementById('profileEmail').value = currentUser.email;
+                document.getElementById('profileName').value = currentUser.user_metadata?.full_name || '';
+                document.getElementById('profilePhone').value = currentUser.user_metadata?.phone || '';
+                document.getElementById('profileGender').value = currentUser.user_metadata?.gender || '';
+
+                // Load registrations
+                await fetchUserRegistrations();
+
+                // Cek apakah baru saja mendaftar kelas
+                await checkRegistrationQuery();
+            } catch (err) {
+                console.error("Dashboard init error:", err);
+            }
+        }
+
+        // Cek URL params setelah mendaftar kelas baru
+        async function checkRegistrationQuery() {
+            const params = new URLSearchParams(window.location.search);
+            const registered = params.get('registered');
+            const eventId = params.get('event_id');
+
+            if (registered === 'true' && eventId) {
+                try {
+                    const { data: ev, error } = await supabase.from('events').select('title, price').eq('id', eventId).single();
+                    if (error || !ev) return;
+
+                    // Dapatkan detail registrasi terbaru untuk mendapatkan ID registrasinya
+                    const { data: reg, error: regErr } = await supabase.from('registrations')
+                        .select('id, paid, receipt_url, user_name, user_email')
+                        .eq('event_id', eventId)
+                        .eq('user_email', currentUser.email)
+                        .order('created_at', { ascending: false })
+                        .limit(1);
+
+                    if (regErr || !reg || reg.length === 0) return;
+                    const registration = reg[0];
+
+                    const banner = document.getElementById('successRegBanner');
+                    const isPaid = ev.price > 0;
+                    const priceFormatted = formatRupiah(ev.price);
+                    
+                    if (isPaid) {
+                        const hasUploaded = registration.receipt_url && registration.receipt_url !== '';
+                        const waText = encodeURIComponent(`Halo Admin, saya ingin konfirmasi pembayaran untuk Kelas: ${ev.title}\nEmail: ${currentUser.email}`);
+                        
+                        if (hasUploaded) {
+                            // Jika sudah diunggah, tampilkan status menunggu verifikasi di banner
+                            banner.innerHTML = `
+                                <div class="relative overflow-hidden bg-gradient-to-r from-indigo-50 to-blue-50 border border-indigo-200 rounded-3xl p-6 md:p-8 shadow-lg shadow-indigo-500/5 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                                    <div class="absolute right-0 bottom-0 opacity-10 translate-x-10 translate-y-10 text-9xl text-indigo-500 pointer-events-none">
+                                        <i class="fa-solid fa-clock"></i>
+                                    </div>
+                                    <div class="relative z-10 flex-1 flex items-center gap-4">
+                                        <div class="w-12 h-12 rounded-full bg-indigo-500 text-white flex items-center justify-center text-xl shadow-md shadow-indigo-500/20 shrink-0">
+                                            <i class="fa-solid fa-circle-notch fa-spin"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-display font-bold text-lg md:text-xl text-dark">Bukti Transfer Berhasil Diunggah!</h3>
+                                            <p class="text-sm text-slate-600 mt-0.5">Admin sedang meninjau pembayaran Anda untuk kelas <strong>${ev.title}</strong>. Akses kelas akan aktif setelah dikonfirmasi.</p>
+                                        </div>
+                                    </div>
+                                    <div class="relative z-10 flex flex-col sm:flex-row md:flex-col gap-3 justify-end items-stretch md:w-56">
+                                        <button onclick="closeRegBanner()" class="bg-white hover:bg-slate-50 border border-slate-200 text-slate-500 py-3 px-4 rounded-2xl transition-all text-xs font-medium">
+                                            Sembunyikan
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        } else {
+                            banner.innerHTML = `
+                                <div class="relative overflow-hidden bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-3xl p-6 md:p-8 shadow-lg shadow-amber-500/5 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                                    <div class="absolute right-0 bottom-0 opacity-10 translate-x-10 translate-y-10 text-9xl text-amber-500 pointer-events-none">
+                                        <i class="fa-solid fa-circle-check"></i>
+                                    </div>
+                                    <div class="relative z-10 flex-1 space-y-4">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-10 h-10 rounded-full bg-amber-500 text-white flex items-center justify-center text-lg shadow-md shadow-amber-500/20">
+                                                <i class="fa-solid fa-circle-check"></i>
+                                            </div>
+                                            <div>
+                                                <h3 class="font-display font-bold text-lg md:text-xl text-dark">Pendaftaran Berhasil!</h3>
+                                                <p class="text-sm text-slate-600">Selesaikan langkah terakhir untuk membuka akses kelas Anda.</p>
+                                            </div>
+                                        </div>
+                                        <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-4 pt-2">
+                                            <div class="bg-white/85 border border-amber-150 rounded-2xl p-4 flex flex-col justify-between">
+                                                <div>
+                                                    <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Metode Transfer</div>
+                                                    <div class="text-xs font-bold text-dark mt-1">${systemSettings.bank_name}</div>
+                                                </div>
+                                            </div>
+                                            <div class="bg-white/85 border border-amber-150 rounded-2xl p-4 flex flex-col justify-between">
+                                                <div>
+                                                    <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">No. Rekening</div>
+                                                    <div class="text-xs font-bold text-brand-600 mt-1 select-all">${systemSettings.bank_account}</div>
+                                                </div>
+                                                <button onclick="copyTextToClipboard('${systemSettings.bank_account}', this)" class="mt-2 text-[10px] font-semibold text-brand-500 hover:text-brand-600 flex items-center gap-1 transition-colors self-start">
+                                                    <i class="fa-regular fa-copy"></i> Salin
+                                                </button>
+                                            </div>
+                                            <div class="bg-white/85 border border-amber-150 rounded-2xl p-4 flex flex-col justify-between">
+                                                <div>
+                                                    <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Atas Nama</div>
+                                                    <div class="text-xs font-bold text-dark mt-1">${systemSettings.bank_holder}</div>
+                                                </div>
+                                            </div>
+                                            <div class="bg-white/85 border border-amber-150 rounded-2xl p-4 flex flex-col justify-between">
+                                                <div>
+                                                    <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Total Transfer</div>
+                                                    <div class="text-xs font-bold text-red-600 mt-1">${priceFormatted}</div>
+                                                </div>
+                                                <button onclick="copyTextToClipboard('${ev.price}', this)" class="mt-2 text-[10px] font-semibold text-brand-500 hover:text-brand-600 flex items-center gap-1 transition-colors self-start">
+                                                    <i class="fa-regular fa-copy"></i> Salin Nominal
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="relative z-10 flex flex-col sm:flex-row md:flex-col gap-3 justify-end items-stretch md:w-56">
+                                        <a href="https://wa.me/${systemSettings.whatsapp_cs}?text=${waText}" target="_blank" class="bg-brand-500 hover:bg-brand-600 text-white font-semibold py-3 px-4 rounded-2xl transition-all shadow-md shadow-brand-500/20 text-xs flex items-center justify-center gap-1.5 whitespace-nowrap">
+                                            <i class="fa-brands fa-whatsapp text-sm"></i> Konfirmasi via WhatsApp
+                                        </a>
+                                        <input type="file" id="receipt-file-${registration.id}" accept="image/*,application/pdf" class="hidden" onchange="uploadReceipt('${registration.id}')">
+                                        <button onclick="document.getElementById('receipt-file-${registration.id}').click()" class="bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 py-3 px-4 rounded-2xl transition-all text-xs font-semibold flex items-center justify-center gap-1.5">
+                                            <i class="fa-solid fa-cloud-arrow-up text-brand-500"></i> Unggah Bukti Transfer
+                                        </button>
+                                        <button onclick="closeRegBanner()" class="bg-slate-100 hover:bg-slate-200 text-slate-500 py-3 px-4 rounded-2xl transition-all text-xs font-medium">
+                                            Sembunyikan
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    } else {
+                        const waText = encodeURIComponent(`Halo Admin, saya sudah mendaftar kelas gratis: ${ev.title}\nEmail: ${currentUser.email}`);
+                        banner.innerHTML = `
+                            <div class="relative overflow-hidden bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-3xl p-6 md:p-8 shadow-lg shadow-emerald-500/5 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                                <div class="absolute right-0 bottom-0 opacity-10 translate-x-10 translate-y-10 text-9xl text-emerald-500 pointer-events-none">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                </div>
+                                <div class="relative z-10 flex-1 flex items-center gap-4">
+                                    <div class="w-12 h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xl shadow-md shadow-emerald-500/20 shrink-0">
+                                        <i class="fa-solid fa-circle-check"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-display font-bold text-lg md:text-xl text-dark">Pendaftaran Kelas Berhasil!</h3>
+                                        <p class="text-sm text-slate-600 mt-0.5">Kelas <strong>${ev.title}</strong> adalah kelas gratis. Silakan bergabung ke grup WhatsApp kelas untuk informasi akses Zoom.</p>
+                                    </div>
+                                </div>
+                                <div class="relative z-10 flex flex-col sm:flex-row md:flex-col gap-3 justify-end items-stretch md:w-56">
+                                    <a href="https://wa.me/${systemSettings.whatsapp_cs}?text=${waText}" target="_blank" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-4 rounded-2xl transition-all shadow-md shadow-green-500/20 text-xs flex items-center justify-center gap-1.5 whitespace-nowrap">
+                                        <i class="fa-brands fa-whatsapp text-sm"></i> Gabung Grup WhatsApp
+                                    </a>
+                                    <button onclick="closeRegBanner()" class="bg-white hover:bg-slate-50 border border-slate-200 text-slate-500 py-3 px-4 rounded-2xl transition-all text-xs font-medium">
+                                        Sembunyikan
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    
+                    banner.classList.remove('hidden');
+
+                    // Bersihkan URL query parameter tanpa reload
+                    const newUrl = window.location.pathname;
+                    window.history.replaceState({}, document.title, newUrl);
+                } catch (e) {
+                    console.error("Gagal menyetel banner pendaftaran:", e);
+                }
+            }
+        }
+
+        // Tutup banner
+        function closeRegBanner() {
+            document.getElementById('successRegBanner').classList.add('hidden');
+        }
+
+        // Ambil Registrasi User dari Supabase
+        async function fetchUserRegistrations() {
+            const loadingEl = document.getElementById('classesLoading');
+            const emptyEl = document.getElementById('classesEmpty');
+            const listEl = document.getElementById('classesList');
+
+            try {
+                // Tarik pendaftaran berdasarkan email atau user_id
+                const { data, error } = await supabase
+                    .from('registrations')
+                    .select('*, events(*, mentors(name))')
+                    .eq('user_email', currentUser.email)
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+                
+                userRegistrations = data || [];
+                loadingEl.classList.add('hidden');
+
+                if (userRegistrations.length === 0) {
+                    emptyEl.classList.remove('hidden');
+                    listEl.classList.add('hidden');
+                    return;
+                }
+
+                emptyEl.classList.add('hidden');
+                listEl.classList.remove('hidden');
+
+                // Update Stats
+                let activeCount = 0;
+                let pendingCount = 0;
+
+                listEl.innerHTML = '';
+                userRegistrations.forEach(reg => {
+                    const ev = reg.events;
+                    if (!ev) return;
+
+                    const isFree = ev.price === 0 || !ev.price;
+                    const isActive = isFree || reg.paid === true;
+
+                    if (isActive) activeCount++;
+                    else pendingCount++;
+
+                    // Format card
+                    let statusBadge = '';
+                    let actionButton = '';
+                    let paymentInfoSection = '';
+
+                    const hasUploadedReceipt = reg.receipt_url && reg.receipt_url !== '';
+
+                    if (isActive) {
+                        statusBadge = `<span class="bg-green-50 text-green-600 border border-green-100 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider"><i class="fa-solid fa-circle-check mr-1"></i> Aktif</span>`;
+                        actionButton = `
+                            <button onclick="openClassResources('${ev.id}')" class="w-full bg-brand-50 hover:bg-brand-500 text-brand-600 hover:text-white border border-brand-100 hover:border-brand-500 font-semibold py-2.5 rounded-xl transition-all text-xs flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-unlock-keyhole"></i> Akses Materi &amp; Bonus
+                            </button>
+                        `;
+                    } else if (hasUploadedReceipt) {
+                        statusBadge = `<span class="bg-indigo-50 text-indigo-600 border border-indigo-100 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider"><i class="fa-solid fa-clock fa-spin mr-1"></i> Menunggu Konfirmasi</span>`;
+                        paymentInfoSection = `
+                            <div class="mt-4 p-3 bg-indigo-50/30 border border-indigo-100/50 rounded-2xl text-[11px] space-y-1">
+                                <div class="text-slate-600 font-semibold flex items-center gap-1"><i class="fa-solid fa-file-invoice text-indigo-500"></i> Bukti transfer telah diunggah.</div>
+                                <div class="text-slate-400 text-[10px] mt-0.5">Admin sedang meninjau transfer Anda. Akses kelas akan aktif setelah dikonfirmasi.</div>
+                                <div class="pt-1.5">
+                                    <a href="${reg.receipt_url}" target="_blank" class="text-[10px] font-bold text-indigo-500 hover:text-indigo-600 underline"><i class="fa-solid fa-up-right-from-square"></i> Lihat Bukti Terunggah</a>
+                                </div>
+                            </div>
+                        `;
+                        const waText = encodeURIComponent(`Halo Admin, saya sudah mengunggah bukti transfer untuk Kelas: ${ev.title}\nNama: ${reg.user_name}\nEmail: ${reg.user_email}`);
+                        actionButton = `
+                            <a href="https://wa.me/${systemSettings.whatsapp_cs}?text=${waText}" target="_blank" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold py-2.5 rounded-xl transition-all text-xs flex items-center justify-center gap-1.5">
+                                <i class="fa-brands fa-whatsapp text-sm text-green-500"></i> Hubungi CS (Tanya Status)
+                            </a>
+                        `;
+                    } else {
+                        statusBadge = `<span class="bg-amber-50 text-amber-600 border border-amber-100 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider"><i class="fa-solid fa-circle-notch fa-spin mr-1"></i> Menunggu Pembayaran</span>`;
+                        
+                        const priceFormatted = formatRupiah(ev.price);
+                        const waText = encodeURIComponent(`Halo Admin, saya ingin konfirmasi pembayaran untuk Kelas: ${ev.title}\nNama: ${reg.user_name}\nEmail: ${reg.user_email}\nTotal: ${priceFormatted}`);
+                        
+                        paymentInfoSection = `
+                            <div class="mt-4 p-3 bg-slate-50 border border-slate-100 rounded-2xl text-[11px] space-y-2">
+                                <div class="flex justify-between items-center pb-1.5 border-b border-slate-200/50">
+                                    <span class="font-bold text-dark">Transfer ${systemSettings.bank_name}</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <span class="text-slate-400 block text-[9px] uppercase tracking-wider">No. Rekening</span>
+                                        <span class="text-brand-600 font-extrabold text-xs select-all">${systemSettings.bank_account}</span>
+                                    </div>
+                                    <button onclick="copyTextToClipboard('${systemSettings.bank_account}', this)" class="px-2 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-[9px] font-bold text-slate-500 transition-colors">
+                                        <i class="fa-regular fa-copy"></i> Salin
+                                    </button>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <span class="text-slate-400 block text-[9px] uppercase tracking-wider">Atas Nama</span>
+                                        <span class="text-slate-600 font-semibold">${systemSettings.bank_holder}</span>
+                                    </div>
+                                </div>
+                                <div class="flex justify-between items-center pt-1.5 border-t border-slate-200/50">
+                                    <div>
+                                        <span class="text-slate-400 block text-[9px] uppercase tracking-wider">Nominal Transfer</span>
+                                        <span class="text-red-600 font-extrabold text-xs">${priceFormatted}</span>
+                                    </div>
+                                    <button onclick="copyTextToClipboard('${ev.price}', this)" class="px-2 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-[9px] font-bold text-slate-500 transition-colors">
+                                        <i class="fa-regular fa-copy"></i> Salin
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                        
+                        actionButton = `
+                            <div class="space-y-2 w-full">
+                                <a href="https://wa.me/${systemSettings.whatsapp_cs}?text=${waText}" target="_blank" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-semibold py-2.5 rounded-xl transition-all text-xs flex items-center justify-center gap-1.5 shadow-md shadow-brand-500/10">
+                                    <i class="fa-brands fa-whatsapp text-sm"></i> Hubungi CS WhatsApp
+                                </a>
+                                <input type="file" id="receipt-file-${reg.id}" accept="image/*,application/pdf" class="hidden" onchange="uploadReceipt('${reg.id}')">
+                                <button onclick="document.getElementById('receipt-file-${reg.id}').click()" class="w-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold py-2.5 rounded-xl transition-all text-xs flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-cloud-arrow-up text-brand-500"></i> Unggah Bukti Transfer
+                                </button>
+                            </div>
+                        `;
+                    }
+
+                    listEl.innerHTML += `
+                        <div class="bg-white border border-slate-150 rounded-3xl p-5 hover:shadow-lg hover:shadow-slate-200/40 transition-all flex flex-col justify-between">
+                            <div>
+                                <div class="flex justify-between items-start gap-2 mb-3">
+                                    <span class="text-[10px] font-bold uppercase bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">${ev.event_type}</span>
+                                    ${statusBadge}
+                                </div>
+                                <h4 class="font-display font-bold text-dark text-base line-clamp-2 mb-1.5">${ev.title}</h4>
+                                <p class="text-xs text-slate-400 flex items-center gap-1"><i class="fa-regular fa-calendar"></i> ${formatDate(ev.event_date)}</p>
+                                ${paymentInfoSection}
+                            </div>
+                            <div class="mt-5 pt-3 border-t border-slate-50">
+                                ${actionButton}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                document.getElementById('statActiveCount').textContent = activeCount;
+                document.getElementById('statPendingCount').textContent = pendingCount;
+
+                // Populate the dropdown selector in Tab 2
+                populateClassSelector(activeCount);
+
+            } catch (err) {
+                console.error("Gagal menarik pendaftaran:", err);
+                loadingEl.innerHTML = `
+                    <i class="fa-solid fa-triangle-exclamation text-2xl text-red-500 mb-2"></i>
+                    <p class="text-sm text-red-400">Gagal mengambil data dari database.</p>
+                `;
+            }
+        }
+
+        // Isi Selector Kelas di Tab Materi (pakai event ID sebagai value)
+        function populateClassSelector() {
+            const selector = document.getElementById('classSelector');
+            selector.innerHTML = '<option value="">-- Pilih salah satu kelas Anda --</option>';
+
+            let activeAdded = 0;
+            userRegistrations.forEach(reg => {
+                const ev = reg.events;
+                if (!ev) return;
+                const isFree = ev.price === 0 || !ev.price;
+                const isActive = isFree || reg.paid === true;
+                if (isActive) {
+                    selector.innerHTML += `<option value="${ev.id}">${ev.title}</option>`;
+                    activeAdded++;
+                }
+            });
+
+            const resourcesEmptyText = document.getElementById('resourcesEmptyText');
+            if (activeAdded === 0) {
+                resourcesEmptyText.textContent = "Anda belum memiliki kelas aktif. Silakan lakukan pembayaran kelas terlebih dahulu.";
+            } else {
+                resourcesEmptyText.textContent = "Silakan pilih salah satu kelas aktif dari menu dropdown di atas untuk mengakses materi, file download, dan bonus.";
+            }
+        }
+
+        // Buka Tab Materi langsung dengan kelas terpilih
+        function openClassResources(eventId) {
+            switchTab('materials');
+            const selector = document.getElementById('classSelector');
+            selector.value = eventId;
+            loadClassResources(eventId);
+        }
+
+        // Muat materi kelas dari data DB
+        function loadClassResources(eventId) {
+            const loadingEl  = document.getElementById('resourcesLoading');
+            const emptyEl    = document.getElementById('resourcesEmpty');
+            const containerEl= document.getElementById('resourcesContainer');
+
+            if (!eventId) {
+                emptyEl.classList.remove('hidden');
+                containerEl.classList.add('hidden');
+                loadingEl.classList.add('hidden');
+                return;
+            }
+
+            // Cari event dari data registrasi yang sudah di-load
+            const reg = userRegistrations.find(r => r.events && r.events.id === eventId);
+            if (!reg) return;
+            const ev = reg.events;
+
+            loadingEl.classList.remove('hidden');
+            emptyEl.classList.add('hidden');
+            containerEl.classList.add('hidden');
+
+            setTimeout(() => {
+                loadingEl.classList.add('hidden');
+                containerEl.classList.remove('hidden');
+
+                const accessLinks = ev.access_links || [];
+                const materials   = ev.materials   || [];
+                const bonuses     = ev.bonuses      || [];
+
+                // --- Render Link Akses Utama ---
+                const linksList = document.getElementById('linksList');
+                if (accessLinks.length > 0) {
+                    // Pilih ikon otomatis berdasarkan label/url
+                    linksList.innerHTML = accessLinks.map(lnk => {
+                        const lbl = (lnk.label || '').toLowerCase();
+                        const url = (lnk.url || '').toLowerCase();
+                        let iconCls = 'fa-solid fa-link';
+                        let bgCls   = 'bg-brand-50 text-brand-500';
+                        if (lbl.includes('whatsapp') || url.includes('wa.me') || url.includes('whatsapp')) {
+                            iconCls = 'fa-brands fa-whatsapp'; bgCls = 'bg-green-50 text-green-500';
+                        } else if (lbl.includes('youtube') || url.includes('youtube') || url.includes('youtu.be')) {
+                            iconCls = 'fa-brands fa-youtube'; bgCls = 'bg-red-50 text-red-500';
+                        } else if (lbl.includes('zoom') || url.includes('zoom.us')) {
+                            iconCls = 'fa-solid fa-video'; bgCls = 'bg-blue-50 text-blue-500';
+                        } else if (lbl.includes('form') || url.includes('forms.gle') || url.includes('typeform')) {
+                            iconCls = 'fa-solid fa-file-lines'; bgCls = 'bg-purple-50 text-purple-500';
+                        } else if (lbl.includes('telegram') || url.includes('t.me')) {
+                            iconCls = 'fa-brands fa-telegram'; bgCls = 'bg-sky-50 text-sky-500';
+                        }
+                        return `
+                            <a href="${lnk.url || '#'}" target="_blank" class="flex items-center gap-3 p-4 bg-slate-50 border border-slate-100 hover:border-brand-300 rounded-2xl transition-all group">
+                                <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 ${bgCls}">
+                                    <i class="${iconCls}"></i>
+                                </div>
+                                <div class="overflow-hidden">
+                                    <div class="text-xs font-bold text-dark truncate group-hover:text-brand-600 transition-colors">${lnk.label || 'Link Akses'}</div>
+                                    <div class="text-[10px] text-slate-400 truncate">Klik untuk membuka akses</div>
+                                </div>
+                            </a>`;
+                    }).join('');
+                } else {
+                    linksList.innerHTML = '<div class="col-span-full text-center text-xs text-slate-400 py-3">Belum ada link akses yang ditambahkan admin.</div>';
+                }
+
+                // --- Render Materi & File ---
+                const filesList = document.getElementById('filesList');
+                if (materials.length > 0) {
+                    filesList.innerHTML = materials.map(f => {
+                        const isLink = !f.size || f.size === '' || f.url;
+                        const actionBtn = f.url
+                            ? `<a href="${f.url}" target="_blank" class="bg-brand-50 hover:bg-brand-500 text-brand-600 hover:text-white px-3.5 py-1.5 rounded-lg border border-brand-100 font-semibold transition-all shrink-0 text-xs flex items-center gap-1"><i class="fa-solid fa-arrow-down"></i> Unduh</a>`
+                            : `<button class="bg-slate-100 text-slate-400 px-3.5 py-1.5 rounded-lg border border-slate-200 font-semibold shrink-0 text-xs" disabled>Belum Tersedia</button>`;
+                        return `
+                            <div class="flex items-center justify-between p-3.5 bg-white border border-slate-150 rounded-2xl text-xs hover:border-brand-200 transition-all">
+                                <div class="flex items-center gap-3 overflow-hidden">
+                                    <div class="w-9 h-9 bg-red-50 text-red-500 rounded-xl flex items-center justify-center shrink-0 text-base">
+                                        <i class="fa-solid fa-file-pdf"></i>
+                                    </div>
+                                    <div class="overflow-hidden">
+                                        <div class="font-bold text-dark truncate">${f.name || 'File Materi'}</div>
+                                        <div class="text-[10px] text-slate-400">${f.size ? 'Ukuran: ' + f.size : 'File Belajar'}</div>
+                                    </div>
+                                </div>
+                                ${actionBtn}
+                            </div>`;
+                    }).join('');
+                } else {
+                    filesList.innerHTML = '<div class="text-center text-xs text-slate-400 py-3">Belum ada materi file yang diunggah admin.</div>';
+                }
+
+                // --- Render Bonus ---
+                const bonusesList = document.getElementById('bonusesList');
+                if (bonuses.length > 0) {
+                    bonusesList.innerHTML = bonuses.map(b => {
+                        const actionBtn = b.url
+                            ? `<a href="${b.url}" target="_blank" class="bg-amber-50 hover:bg-amber-500 text-amber-600 hover:text-white px-3.5 py-1.5 rounded-lg border border-amber-100 font-semibold transition-all shrink-0 text-xs">Klaim Bonus</a>`
+                            : `<button class="bg-slate-100 text-slate-400 px-3.5 py-1.5 rounded-lg border border-slate-200 font-semibold shrink-0 text-xs" disabled>Segera Hadir</button>`;
+                        return `
+                            <div class="flex items-center justify-between p-3.5 bg-amber-50/30 border border-amber-100/50 rounded-2xl text-xs hover:border-amber-200 transition-all">
+                                <div class="flex items-center gap-3 overflow-hidden">
+                                    <div class="w-9 h-9 bg-amber-50 text-amber-500 rounded-xl flex items-center justify-center shrink-0 text-base">
+                                        <i class="fa-solid fa-gift"></i>
+                                    </div>
+                                    <div class="overflow-hidden">
+                                        <div class="font-bold text-dark truncate">${b.name || 'Bonus Eksklusif'}</div>
+                                        <div class="text-[10px] text-slate-400">${b.size || 'Akses Bonus'}</div>
+                                    </div>
+                                </div>
+                                ${actionBtn}
+                            </div>`;
+                    }).join('');
+                } else {
+                    bonusesList.innerHTML = '<div class="text-center text-xs text-slate-400 py-3">Belum ada bonus yang ditambahkan admin.</div>';
+                }
+
+            }, 400);
+        }
+
+        // Ganti Tab Konten
+        function switchTab(tabName) {
+            // Hide all
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+            // Show target
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            document.getElementById(`btn-tab-${tabName}`).classList.add('active');
+        }
+
+        // Global logout handler
+        async function handleLogout() {
+            if (confirm("Apakah Anda yakin ingin keluar dari dasbor member?")) {
+                await supabase.auth.signOut();
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Edit Profil Form Handler
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('saveProfileBtn');
+            const errorMsg = document.getElementById('profileError');
+            const successMsg = document.getElementById('profileSuccess');
+
+            errorMsg.classList.add('hidden');
+            successMsg.classList.add('hidden');
+
+            const name   = document.getElementById('profileName').value.trim();
+            const phone  = document.getElementById('profilePhone').value.trim();
+            const gender = document.getElementById('profileGender').value;
+
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Menyimpan...';
+            btn.disabled = true;
+
+            try {
+                // Update metadata Supabase Auth
+                const { data, error } = await supabase.auth.updateUser({
+                    data: {
+                        full_name: name,
+                        phone: phone,
+                        gender: gender
+                    }
+                });
+
+                if (error) throw error;
+
+                // Update UI text info di sidebar
+                document.getElementById('userDisplayName').textContent = name;
+
+                successMsg.textContent = 'Profil Anda berhasil diperbarui!';
+                successMsg.classList.remove('hidden');
+            } catch (err) {
+                console.error("Gagal mengupdate profil:", err);
+                errorMsg.textContent = err.message || 'Gagal menyimpan perubahan profil.';
+                errorMsg.classList.remove('hidden');
+            } finally {
+                btn.innerHTML = 'Simpan Perubahan';
+                btn.disabled = false;
+            }
+        });
+
+        // Format Rupiah & Date Helpers
+        function formatRupiah(number) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+        }
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        // Jalankan saat halaman siap
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initDashboard);
+        } else {
+            initDashboard();
+        }
+    </script>
+</body>
+</html>

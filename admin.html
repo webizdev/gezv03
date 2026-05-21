@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GenZ Syar'ie - Platform Edukasi dan Event Islami Interaktif">
+    <meta name="keywords" content="GenZ Syar'ie, Edukasi Islami, Event Islami, Pemuda Hijrah, Kajian Islam">
+    <meta property="og:title" content="GenZ Syar'ie - Event & Edukasi">
+    <meta property="og:description" content="GenZ Syar'ie - Platform Edukasi dan Event Islami Interaktif">
+    <meta property="og:image" content="https://genzsyarie.org/assets/og.png">
+    <meta property="og:url" content="https://genzsyarie.org/">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <title>Admin Dashboard - GenZ Syar'ie</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            900: '#134e4a',
+                        },
+                        dark: '#0f172a'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .tab-btn.active { 
+            background-color: #14b8a6 !important; 
+            color: white !important; 
+            border-color: #14b8a6 !important;
+        }
+        .tab-btn.active:hover {
+            background-color: #0d9488 !important;
+            color: white !important;
+            border-color: #0d9488 !important;
+        }
+    </style>
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Config -->
+    <script src="js/supabase-config.js"></script>
+    <!-- Protected Route Check -->
+    <script>
+        requireAdmin();
+    </script>
+</head>
+<body class="font-sans text-slate-600 antialiased bg-slate-50 min-h-screen">
+    
+    <!-- Navbar Admin -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-dark text-white flex items-center justify-center font-display font-bold text-lg">A</div>
+                    <span class="font-display font-bold text-lg text-dark tracking-tight">Admin<span class="text-brand-500">Panel</span></span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a href="index.html" target="_blank" class="text-sm font-medium text-slate-500 hover:text-brand-500 transition-colors"><i class="fa-solid fa-eye"></i> Lihat Web</a>
+                    <button id="logoutBtn" class="text-sm font-medium bg-red-50 text-red-600 px-4 py-2 rounded-lg hover:bg-red-100 transition-colors">
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Tabs Header -->
+        <div class="flex flex-wrap gap-2 mb-8 border-b border-slate-200 pb-4">
+            <button onclick="switchTab('events')" id="tab-events" class="tab-btn active px-5 py-2.5 rounded-xl font-medium text-sm text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors">
+                <i class="fa-solid fa-calendar-days mr-2"></i> Program & Kelas
+            </button>
+            <button onclick="switchTab('mentors')" id="tab-mentors" class="tab-btn px-5 py-2.5 rounded-xl font-medium text-sm text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors">
+                <i class="fa-solid fa-chalkboard-user mr-2"></i> Mentor
+            </button>
+            <button onclick="switchTab('registrations')" id="tab-registrations" class="tab-btn px-5 py-2.5 rounded-xl font-medium text-sm text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors">
+                <i class="fa-solid fa-user-graduate mr-2"></i> Pendaftaran Peserta
+            </button>
+            <button onclick="switchTab('settings')" id="tab-settings" class="tab-btn px-5 py-2.5 rounded-xl font-medium text-sm text-slate-600 border border-slate-200 hover:bg-slate-50 transition-colors">
+                <i class="fa-solid fa-gear mr-2"></i> Pengaturan
+            </button>
+        </div>
+
+        <!-- EVENTS TAB -->
+        <div id="content-events" class="tab-content active space-y-6">
+            <div class="flex justify-between items-center">
+                <h2 class="font-display text-2xl font-bold text-dark">Kelola Program & Kelas</h2>
+                <button onclick="openEventModal()" class="bg-brand-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-600 shadow-sm">
+                    <i class="fa-solid fa-plus mr-1"></i> Tambah Kelas
+                </button>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="text-xs text-slate-500 bg-slate-50 uppercase border-b border-slate-100">
+                            <tr>
+                                <th class="px-6 py-4 font-medium">Judul Kelas</th>
+                                <th class="px-6 py-4 font-medium">Tanggal</th>
+                                <th class="px-6 py-4 font-medium">Tipe</th>
+                                <th class="px-6 py-4 font-medium">Harga</th>
+                                <th class="px-6 py-4 font-medium text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="eventsTableBody" class="divide-y divide-slate-100">
+                            <tr><td colspan="5" class="px-6 py-8 text-center text-slate-400">Loading data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- MENTORS TAB -->
+        <div id="content-mentors" class="tab-content space-y-6">
+            <div class="flex justify-between items-center">
+                <h2 class="font-display text-2xl font-bold text-dark">Kelola Mentor</h2>
+                <button onclick="openMentorModal()" class="bg-brand-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-600 shadow-sm">
+                    <i class="fa-solid fa-plus mr-1"></i> Tambah Mentor
+                </button>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6" id="mentorsGrid">
+                <div class="col-span-full py-8 text-center text-slate-400">Loading data...</div>
+            </div>
+        </div>
+
+        <!-- REGISTRATIONS TAB -->
+        <div id="content-registrations" class="tab-content space-y-6">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+                <div>
+                    <h2 class="font-display text-2xl font-bold text-dark">Kelola Pendaftaran Peserta</h2>
+                    <p class="text-sm text-slate-500 mt-0.5" id="registrationCount">Memuat data...</p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="exportToCSV()" class="flex items-center gap-2 bg-emerald-50 hover:bg-emerald-500 text-emerald-600 hover:text-white border border-emerald-200 hover:border-emerald-500 font-semibold px-4 py-2 rounded-xl text-xs transition-all shadow-sm">
+                        <i class="fa-solid fa-file-csv"></i> Export CSV
+                    </button>
+                    <button onclick="exportToCSV('lunas')" class="flex items-center gap-2 bg-green-50 hover:bg-green-500 text-green-600 hover:text-white border border-green-200 hover:border-green-500 font-semibold px-4 py-2 rounded-xl text-xs transition-all shadow-sm">
+                        <i class="fa-solid fa-filter"></i> Export Lunas Saja
+                    </button>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="text-xs text-slate-500 bg-slate-50 uppercase border-b border-slate-100">
+                            <tr>
+                                <th class="px-6 py-4 font-medium">Peserta</th>
+                                <th class="px-6 py-4 font-medium">Kelas / Program</th>
+                                <th class="px-6 py-4 font-medium">No. WhatsApp</th>
+                                <th class="px-6 py-4 font-medium">Status Bayar</th>
+                                <th class="px-6 py-4 font-medium text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="registrationsTableBody" class="divide-y divide-slate-100">
+                            <tr><td colspan="5" class="px-6 py-8 text-center text-slate-400">Loading data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS TAB -->
+        <div id="content-settings" class="tab-content space-y-6">
+            <div class="flex justify-between items-center">
+                <h2 class="font-display text-2xl font-bold text-dark">Kelola Pengaturan Web</h2>
+            </div>
+            
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 max-w-2xl">
+                <form id="settingsForm" class="space-y-5">
+                    <div>
+                        <label for="settingWaCS" class="block text-sm font-semibold text-slate-700 mb-1.5">Nomor WhatsApp CS</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-medium">+</span>
+                            <input type="tel" id="settingWaCS" required class="w-full pl-7 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all text-sm" placeholder="Contoh: 628123456789">
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Gunakan kode negara di awal nomor tanpa tanda + atau spasi (misal: 628123456789).</p>
+                    </div>
+
+                    <div class="border-t border-slate-100 pt-5">
+                        <h3 class="text-sm font-bold text-dark mb-4"><i class="fa-solid fa-credit-card text-brand-500 mr-1.5"></i>Rekening Pembayaran</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:col-span-2">
+                                <label for="settingBankName" class="block text-xs font-semibold text-slate-600 mb-1.5">Nama Bank</label>
+                                <input type="text" id="settingBankName" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all text-sm" placeholder="Contoh: BSI (Bank Syariah Indonesia)">
+                            </div>
+                            <div>
+                                <label for="settingBankAccount" class="block text-xs font-semibold text-slate-600 mb-1.5">Nomor Rekening</label>
+                                <input type="text" id="settingBankAccount" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all text-sm" placeholder="Contoh: 711 2233 445">
+                            </div>
+                            <div>
+                                <label for="settingBankHolder" class="block text-xs font-semibold text-slate-600 mb-1.5">Atas Nama (Pemilik Rekening)</label>
+                                <input type="text" id="settingBankHolder" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all text-sm" placeholder="Contoh: GenZ Syar'ie Indonesia">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100 flex justify-end">
+                        <button type="submit" id="saveSettingsBtn" class="bg-brand-500 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand-600 shadow-md shadow-brand-500/10 flex items-center gap-1.5">
+                            <i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+
+
+    </div>
+
+    <!-- MODAL EVENT -->
+    <div id="eventModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center p-6 border-b border-slate-100">
+                <h3 class="font-display font-bold text-xl text-dark" id="eventModalTitle">Tambah Kelas</h3>
+                <button onclick="closeEventModal()" class="text-slate-400 hover:text-dark"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="eventForm" class="p-6 space-y-5">
+                <input type="hidden" id="eventId">
+
+                <!-- INFO DASAR -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Judul Kelas</label>
+                        <input type="text" id="eventTitle" required class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 outline-none">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Deskripsi</label>
+                        <textarea id="eventDesc" rows="3" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 outline-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Tanggal</label>
+                        <input type="date" id="eventDate" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Harga (Rp)</label>
+                        <input type="number" id="eventPrice" value="0" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Tipe</label>
+                        <select id="eventType" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 outline-none">
+                            <option value="ONLINE">Online</option>
+                            <option value="OFFLINE">Offline</option>
+                            <option value="HYBRID">Hybrid</option>
+                            <option value="CAMP">Intensive Camp</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Mentor</label>
+                        <select id="eventMentor" class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 outline-none">
+                            <option value="">Pilih Mentor...</option>
+                        </select>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">URL Gambar Cover</label>
+                        <input type="url" id="eventImage" placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- LINK AKSES UTAMA -->
+                <div class="border-t border-slate-100 pt-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-sm font-bold text-dark flex items-center gap-1.5"><i class="fa-solid fa-link text-brand-500"></i> Link Akses Utama</h4>
+                        <button type="button" onclick="addAccessLinkRow()" class="text-xs font-semibold text-brand-500 hover:text-brand-600 flex items-center gap-1"><i class="fa-solid fa-plus"></i> Tambah Link</button>
+                    </div>
+                    <div id="accessLinksContainer" class="space-y-2">
+                        <!-- rows will be injected here -->
+                    </div>
+                </div>
+
+                <!-- MATERI & FILE -->
+                <div class="border-t border-slate-100 pt-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-sm font-bold text-dark flex items-center gap-1.5"><i class="fa-solid fa-file-pdf text-red-500"></i> Materi & File Belajar</h4>
+                        <button type="button" onclick="addMaterialRow()" class="text-xs font-semibold text-brand-500 hover:text-brand-600 flex items-center gap-1"><i class="fa-solid fa-plus"></i> Tambah Materi</button>
+                    </div>
+                    <div id="materialsContainer" class="space-y-2">
+                        <!-- rows will be injected here -->
+                    </div>
+                </div>
+
+                <!-- BONUS EKSKLUSIF -->
+                <div class="border-t border-slate-100 pt-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-sm font-bold text-dark flex items-center gap-1.5"><i class="fa-solid fa-gift text-amber-500"></i> Bonus Eksklusif</h4>
+                        <button type="button" onclick="addBonusRow()" class="text-xs font-semibold text-brand-500 hover:text-brand-600 flex items-center gap-1"><i class="fa-solid fa-plus"></i> Tambah Bonus</button>
+                    </div>
+                    <div id="bonusesContainer" class="space-y-2">
+                        <!-- rows will be injected here -->
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100 flex justify-end gap-3">
+                    <button type="button" onclick="closeEventModal()" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg text-sm font-medium">Batal</button>
+                    <button type="submit" id="saveEventBtn" class="bg-brand-500 text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-brand-600">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL MENTOR -->
+    <div id="mentorModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-[100] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+            <div class="flex justify-between items-center p-6 border-b border-slate-100">
+                <h3 class="font-display font-bold text-xl text-dark" id="mentorModalTitle">Tambah Mentor</h3>
+                <button onclick="closeMentorModal()" class="text-slate-400 hover:text-dark"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form id="mentorForm" class="p-6 space-y-4">
+                <input type="hidden" id="mentorId">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Nama Mentor</label>
+                    <input type="text" id="mentorName" required class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Keahlian / Title</label>
+                    <input type="text" id="mentorTitle" placeholder="Misal: Fiqih Muamalah" required class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">URL Foto (Square)</label>
+                    <input type="url" id="mentorImage" placeholder="https://..." class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 outline-none">
+                </div>
+                <div class="pt-4 flex justify-end gap-3">
+                    <button type="button" onclick="closeMentorModal()" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg text-sm font-medium">Batal</button>
+                    <button type="submit" id="saveMentorBtn" class="bg-brand-500 text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-brand-600">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL RECEIPT VIEW -->
+    <div id="receiptModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] hidden items-center justify-center p-4" onclick="closeReceiptModal()">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center p-5 border-b border-slate-100">
+                <div>
+                    <h3 class="font-display font-bold text-lg text-dark">Bukti Pembayaran Peserta</h3>
+                    <p class="text-xs text-slate-400 mt-0.5" id="receiptModalDesc"></p>
+                </div>
+                <button onclick="closeReceiptModal()" class="text-slate-400 hover:text-dark"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="p-6 flex flex-col items-center">
+                <div class="w-full max-h-[60vh] rounded-xl overflow-hidden border border-slate-200 flex items-center justify-center bg-slate-50">
+                    <img id="receiptModalImg" src="" alt="Resi Transfer" class="max-w-full max-h-[60vh] object-contain">
+                </div>
+                <div class="w-full mt-5 flex justify-end gap-3">
+                    <a id="receiptDownloadBtn" href="" target="_blank" class="px-4 py-2 border border-slate-200 text-slate-600 rounded-lg text-xs font-semibold hover:bg-slate-50 flex items-center gap-1.5">
+                        <i class="fa-solid fa-up-right-from-square"></i> Buka di Tab Baru
+                    </a>
+                    <button id="receiptConfirmBtn" onclick="" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors">
+                        <i class="fa-solid fa-circle-check"></i> Konfirmasi Lunas
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI ELEGAN -->
+    <div id="confirmModal" class="fixed inset-0 z-[200] hidden items-center justify-center p-4" onclick="confirmModalReject()">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
+        <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden" onclick="event.stopPropagation()">
+            <div id="confirmModalBar" class="h-1.5 w-full bg-green-500 transition-colors duration-300"></div>
+            <div class="p-7">
+                <div class="flex justify-center mb-5">
+                    <div id="confirmModalIcon" class="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl transition-colors duration-300 bg-green-50 text-green-500">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                </div>
+                <div class="text-center space-y-1.5 mb-5">
+                    <h3 id="confirmModalTitle" class="font-display font-bold text-xl text-dark">Konfirmasi Aksi</h3>
+                    <p id="confirmModalSubtitle" class="text-sm text-slate-500 leading-relaxed">Pastikan data sudah benar sebelum melanjutkan.</p>
+                </div>
+                <div id="confirmModalDetail" class="bg-slate-50 border border-slate-100 rounded-2xl p-4 mb-5 space-y-2.5 text-sm hidden"></div>
+                <div class="flex gap-3">
+                    <button onclick="confirmModalReject()" class="flex-1 px-4 py-3 rounded-2xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition-all">
+                        <i class="fa-solid fa-xmark mr-1.5"></i>Batal
+                    </button>
+                    <button onclick="confirmModalResolve()" id="confirmModalOkBtn" class="flex-1 px-4 py-3 rounded-2xl font-bold text-sm transition-all shadow-lg flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 text-white shadow-green-500/20">
+                        <i class="fa-solid fa-circle-check"></i> Ya, Lanjutkan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Logic -->
+    <script>
+        // Tab logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(`content-${tabId}`).classList.add('active');
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+        }
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            sessionStorage.removeItem('admin_logged_in');
+            window.location.href = 'login.html';
+        });
+
+        // Global State
+        let currentEvents = [];
+        let currentMentors = [];
+        let currentRegistrations = [];
+
+        // INIT LOAD
+        async function loadData() {
+            try {
+                // Fetch mentors
+                const { data: mentors, error: errM } = await supabase.from('mentors').select('*').order('created_at', { ascending: false });
+                if(!errM) {
+                    currentMentors = mentors;
+                    renderMentors();
+                    populateMentorDropdown();
+                }
+
+                // Fetch events
+                const { data: events, error: errE } = await supabase.from('events').select('*, mentors(name)').order('created_at', { ascending: false });
+                if(!errE) {
+                    currentEvents = events;
+                    renderEvents();
+                }
+
+                // Fetch registrations
+                const { data: regs, error: errR } = await supabase.from('registrations').select('*, events(title, price)').order('created_at', { ascending: false });
+                if(!errR) {
+                    currentRegistrations = regs;
+                    renderRegistrations();
+                }
+
+                // Fetch settings
+                await loadSettings();
+            } catch (e) {
+                console.error("Error loading data", e);
+            }
+        }
+
+        // Global State for settings
+        let currentSettings = {};
+
+        // Load Settings
+        async function loadSettings() {
+            try {
+                const { data, error } = await supabase.from('settings').select('*');
+                if (!error && data) {
+                    currentSettings = {};
+                    data.forEach(item => {
+                        currentSettings[item.key] = item.value;
+                    });
+                    
+                    if (document.getElementById('settingWaCS')) {
+                        document.getElementById('settingWaCS').value = currentSettings['whatsapp_cs'] || '';
+                    }
+                    if (document.getElementById('settingBankName')) {
+                        document.getElementById('settingBankName').value = currentSettings['bank_name'] || '';
+                    }
+                    if (document.getElementById('settingBankAccount')) {
+                        document.getElementById('settingBankAccount').value = currentSettings['bank_account'] || '';
+                    }
+                    if (document.getElementById('settingBankHolder')) {
+                        document.getElementById('settingBankHolder').value = currentSettings['bank_holder'] || '';
+                    }
+                }
+            } catch (e) {
+                console.error("Error loading settings", e);
+            }
+        }
+
+        // Save Settings
+        const settingsForm = document.getElementById('settingsForm');
+        if (settingsForm) {
+            settingsForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('saveSettingsBtn');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Menyimpan...';
+                btn.disabled = true;
+
+                const waCS = document.getElementById('settingWaCS').value.trim();
+                const bankName = document.getElementById('settingBankName').value.trim();
+                const bankAccount = document.getElementById('settingBankAccount').value.trim();
+                const bankHolder = document.getElementById('settingBankHolder').value.trim();
+
+                const payloads = [
+                    { key: 'whatsapp_cs', value: waCS },
+                    { key: 'bank_name', value: bankName },
+                    { key: 'bank_account', value: bankAccount },
+                    { key: 'bank_holder', value: bankHolder }
+                ];
+
+                try {
+                    const { error } = await supabase.from('settings').upsert(payloads);
+                    if (error) throw error;
+                    
+                    alert('Pengaturan berhasil disimpan!');
+                    await loadSettings();
+                } catch (err) {
+                    console.error('Error saving settings:', err);
+                    alert('Gagal menyimpan pengaturan: ' + (err.message || 'Error tidak diketahui'));
+                } finally {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            });
+        }
+
+        // RENDER REGISTRATIONS
+        function renderRegistrations() {
+            const tbody = document.getElementById('registrationsTableBody');
+            if (currentRegistrations.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-8 text-center text-slate-400">Belum ada pendaftaran peserta.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = currentRegistrations.map(reg => {
+                return `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-6 py-4">
+                        <div class="font-bold text-dark">${reg.user_name || 'Tanpa Nama'}</div>
+                        <div class="text-xs text-slate-400 mt-0.5">${reg.user_email}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="font-semibold text-slate-700">${reg.events ? reg.events.title : 'Kelas Dihapus'}</div>
+                        <div class="text-xs text-slate-400 mt-0.5">Investasi: ${reg.events ? (reg.events.price > 0 ? formatRupiah(reg.events.price) : 'Gratis') : '-'}</div>
+                    </td>
+                    <td class="px-6 py-4">
+                        <a href="https://wa.me/${formatWaNumber(reg.user_phone)}" target="_blank" class="inline-flex items-center gap-1.5 text-brand-600 hover:underline font-medium">
+                            <i class="fa-brands fa-whatsapp text-lg"></i> ${reg.user_phone}
+                        </a>
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="flex flex-col gap-1.5">
+                            ${reg.paid
+                                ? '<span class="px-2.5 py-1 bg-green-50 text-green-700 rounded-full text-xs font-semibold inline-flex items-center w-fit"><i class="fa-solid fa-circle-check mr-1"></i> Lunas</span>'
+                                : reg.receipt_url
+                                    ? '<span class="px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-full text-xs font-semibold inline-flex items-center w-fit"><i class="fa-solid fa-file-invoice mr-1"></i> Ada Bukti Transfer</span>'
+                                    : '<span class="px-2.5 py-1 bg-amber-50 text-amber-700 rounded-full text-xs font-semibold inline-flex items-center w-fit"><i class="fa-solid fa-clock mr-1"></i> Menunggu Bayar</span>'
+                            }
+                            ${reg.receipt_url && !reg.paid
+                                ? `<button onclick="openReceiptModal('${reg.receipt_url}', '${(reg.user_name || 'Peserta').replace(/'/g, '')}', '${reg.id}')" class="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 border border-indigo-100 px-2 py-1 rounded-lg transition-colors w-fit"><i class="fa-solid fa-eye"></i> Lihat Bukti</button>`
+                                : ''
+                            }
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-right space-x-2">
+                        ${reg.paid
+                            ? `<button onclick="togglePayment('${reg.id}', false, this)" class="text-amber-600 hover:text-amber-800 text-xs font-semibold bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-100 transition-all"><i class="fa-solid fa-rotate-left mr-1"></i> Set Pending</button>`
+                            : `<button onclick="togglePayment('${reg.id}', true, this)" class="text-green-600 hover:text-green-800 text-xs font-semibold bg-green-50 px-2.5 py-1.5 rounded-lg border border-green-100 transition-all"><i class="fa-solid fa-check mr-1"></i> Konfirmasi Lunas</button>`
+                        }
+                        <button onclick="deleteRegistration('${reg.id}')" class="text-red-500 hover:text-red-700 p-1.5"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+            updateRegistrationCount();
+        }
+
+        // Helper to format WhatsApp phone number
+        function formatWaNumber(phone) {
+            if (!phone) return '';
+            let cleaned = phone.replace(/\D/g, '');
+            if (cleaned.startsWith('0')) {
+                cleaned = '62' + cleaned.slice(1);
+            }
+            return cleaned;
+        }
+
+        // Receipt Modal functions
+        let currentReceiptRegId = null;
+        function openReceiptModal(url, name, regId) {
+            currentReceiptRegId = regId;
+            const modal = document.getElementById('receiptModal');
+            const img = document.getElementById('receiptModalImg');
+            const desc = document.getElementById('receiptModalDesc');
+            const downloadBtn = document.getElementById('receiptDownloadBtn');
+            const confirmBtn = document.getElementById('receiptConfirmBtn');
+
+            img.src = url;
+            desc.textContent = 'Dari: ' + name;
+            downloadBtn.href = url;
+            confirmBtn.onclick = () => {
+                closeReceiptModal();
+                togglePayment(regId, true, null);
+            };
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeReceiptModal() {
+            const modal = document.getElementById('receiptModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('receiptModalImg').src = '';
+            currentReceiptRegId = null;
+        }
+
+        // Update registration count label
+        function updateRegistrationCount() {
+            const total = currentRegistrations.length;
+            const lunas = currentRegistrations.filter(r => r.paid).length;
+            const menunggu = currentRegistrations.filter(r => !r.paid && !r.receipt_url).length;
+            const adaBukti = currentRegistrations.filter(r => !r.paid && r.receipt_url).length;
+            const el = document.getElementById('registrationCount');
+            if (el) el.textContent = `${total} peserta total · ${lunas} lunas · ${adaBukti} ada bukti · ${menunggu} menunggu`;
+        }
+
+        // Export peserta ke CSV
+        function exportToCSV(filter = 'semua') {
+            let data = [...currentRegistrations];
+
+            if (filter === 'lunas') {
+                data = data.filter(r => r.paid === true);
+            }
+
+            if (data.length === 0) {
+                alert('Tidak ada data untuk diekspor.');
+                return;
+            }
+
+            const headers = [
+                'Nama Peserta',
+                'Email',
+                'No. WhatsApp',
+                'Kelas / Program',
+                'Investasi (Rp)',
+                'Status Bayar',
+                'Ada Bukti Transfer',
+                'Tanggal Daftar'
+            ];
+
+            const rows = data.map(reg => {
+                const ev = reg.events;
+                const tgl = reg.created_at ? new Date(reg.created_at).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }) : '-';
+                const status = reg.paid ? 'Lunas' : (reg.receipt_url ? 'Ada Bukti - Belum Dikonfirmasi' : 'Menunggu Pembayaran');
+                return [
+                    `"${(reg.user_name || '-').replace(/"/g, '""')}"`,
+                    `"${(reg.user_email || '-').replace(/"/g, '""')}"`,
+                    `"${(reg.user_phone || '-').replace(/"/g, '""')}"`,
+                    `"${(ev ? ev.title : 'Kelas Dihapus').replace(/"/g, '""')}"`,
+                    ev && ev.price > 0 ? ev.price : 'Gratis',
+                    `"${status}"`,
+                    reg.receipt_url ? 'Ya' : 'Tidak',
+                    `"${tgl}"`
+                ].join(',');
+            });
+
+            const csvContent = [headers.join(','), ...rows].join('\n');
+            const BOM = '\uFEFF'; // BOM agar Excel baca UTF-8 dengan benar
+            const blob = new Blob([BOM + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            const now = new Date();
+            const tglExport = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
+            const namaFile = filter === 'lunas' ? `peserta_lunas_${tglExport}.csv` : `semua_peserta_${tglExport}.csv`;
+            a.href = url;
+            a.download = namaFile;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Toggle Payment status
+        // ─── CUSTOM CONFIRM MODAL ────────────────────────────────────────
+        let _confirmResolve = null;
+
+        function showConfirmModal({ title, subtitle, details = [], color = 'green', okLabel = 'Ya, Lanjutkan', okIcon = 'fa-circle-check' }) {
+            return new Promise((resolve) => {
+                _confirmResolve = resolve;
+
+                const colorMap = {
+                    green: { bar: 'bg-green-500',  icon: 'bg-green-50 text-green-500',  btn: 'bg-green-500 hover:bg-green-600 shadow-green-500/20' },
+                    amber: { bar: 'bg-amber-500',  icon: 'bg-amber-50 text-amber-500',  btn: 'bg-amber-500 hover:bg-amber-600 shadow-amber-500/20' },
+                    red:   { bar: 'bg-red-500',    icon: 'bg-red-50   text-red-500',    btn: 'bg-red-500   hover:bg-red-600   shadow-red-500/20'   },
+                };
+                const c = colorMap[color] || colorMap.green;
+
+                document.getElementById('confirmModalBar').className  = `h-1.5 w-full ${c.bar} transition-colors duration-300`;
+                document.getElementById('confirmModalIcon').className = `w-16 h-16 rounded-2xl flex items-center justify-center text-3xl ${c.icon}`;
+                document.getElementById('confirmModalIcon').innerHTML  = `<i class="fa-solid ${okIcon}"></i>`;
+                document.getElementById('confirmModalTitle').textContent    = title;
+                document.getElementById('confirmModalSubtitle').textContent = subtitle || '';
+                document.getElementById('confirmModalOkBtn').className = `flex-1 px-4 py-3 rounded-2xl font-bold text-sm transition-all shadow-lg flex items-center justify-center gap-2 text-white ${c.btn}`;
+                document.getElementById('confirmModalOkBtn').innerHTML  = `<i class="fa-solid ${okIcon}"></i> ${okLabel}`;
+
+                const detailEl = document.getElementById('confirmModalDetail');
+                if (details.length > 0) {
+                    detailEl.innerHTML = details.map(d =>
+                        `<div class="flex items-start gap-2.5">
+                            <span class="text-slate-400 shrink-0 pt-0.5">${d.icon || '•'}</span>
+                            <div>
+                                <div class="text-xs text-slate-400 font-medium">${d.label}</div>
+                                <div class="font-semibold text-dark text-sm">${d.value}</div>
+                            </div>
+                        </div>`
+                    ).join('<div class="border-t border-slate-100"></div>');
+                    detailEl.classList.remove('hidden');
+                } else {
+                    detailEl.classList.add('hidden');
+                }
+
+                const modal = document.getElementById('confirmModal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            });
+        }
+
+        function confirmModalResolve() {
+            document.getElementById('confirmModal').classList.add('hidden');
+            document.getElementById('confirmModal').classList.remove('flex');
+            if (_confirmResolve) { _confirmResolve(true); _confirmResolve = null; }
+        }
+        function confirmModalReject() {
+            document.getElementById('confirmModal').classList.add('hidden');
+            document.getElementById('confirmModal').classList.remove('flex');
+            if (_confirmResolve) { _confirmResolve(false); _confirmResolve = null; }
+        }
+        // ────────────────────────────────────────────────────────────────
+
+        async function togglePayment(id, paidStatus, btnEl) {
+            if (paidStatus === true) {
+                const reg = currentRegistrations.find(r => r.id === id);
+                const nama  = reg ? (reg.user_name  || reg.user_email) : 'Peserta';
+                const email = reg ? (reg.user_email || '-') : '-';
+                const kelas = reg && reg.events ? reg.events.title : 'Kelas Tidak Diketahui';
+                const harga = reg && reg.events && reg.events.price > 0 ? formatRupiah(reg.events.price) : 'Gratis';
+
+                const ok = await showConfirmModal({
+                    title: 'Konfirmasi Pembayaran Lunas',
+                    subtitle: 'Tindakan ini akan mengubah status peserta menjadi LUNAS dan membuka akses materi kelas.',
+                    color: 'green',
+                    okLabel: 'Ya, Konfirmasi Lunas',
+                    okIcon: 'fa-circle-check',
+                    details: [
+                        { icon: '👤', label: 'Nama Peserta', value: nama },
+                        { icon: '✉️', label: 'Email', value: email },
+                        { icon: '📚', label: 'Kelas / Program', value: kelas },
+                        { icon: '💰', label: 'Investasi', value: harga },
+                    ]
+                });
+                if (!ok) return;
+            } else {
+                const ok = await showConfirmModal({
+                    title: 'Set Kembali ke Pending?',
+                    subtitle: 'Status pembayaran peserta akan dikembalikan ke Menunggu Pembayaran.',
+                    color: 'amber',
+                    okLabel: 'Ya, Set Pending',
+                    okIcon: 'fa-rotate-left'
+                });
+                if (!ok) return;
+            }
+
+            // Loading state pada tombol
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Memproses...';
+            }
+
+            try {
+                const { error } = await supabase
+                    .from('registrations')
+                    .update({ paid: paidStatus })
+                    .eq('id', id);
+
+                if (error) throw error;
+
+                showToast(
+                    paidStatus ? '✅ Pembayaran dikonfirmasi lunas!' : '↩️ Status dikembalikan ke pending.',
+                    paidStatus ? 'green' : 'amber'
+                );
+                loadData();
+            } catch (err) {
+                console.error('togglePayment error:', err);
+                alert('Gagal memperbarui status: ' + (err.message || 'Error tidak diketahui'));
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.innerHTML = paidStatus
+                        ? '<i class="fa-solid fa-check mr-1"></i> Konfirmasi Lunas'
+                        : '<i class="fa-solid fa-rotate-left mr-1"></i> Set Pending';
+                }
+            }
+        }
+
+        // Toast notification helper
+        function showToast(message, color = 'green') {
+            const existing = document.getElementById('adminToast');
+            if (existing) existing.remove();
+
+            const colorMap = {
+                green: 'bg-green-500',
+                amber: 'bg-amber-500',
+                red:   'bg-red-500',
+                blue:  'bg-blue-500'
+            };
+            const toast = document.createElement('div');
+            toast.id = 'adminToast';
+            toast.className = `fixed bottom-6 right-6 z-[200] ${colorMap[color] || 'bg-green-500'} text-white text-sm font-semibold px-5 py-3 rounded-2xl shadow-xl flex items-center gap-2 transition-all duration-300`;
+            toast.innerHTML = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Delete Registration
+        async function deleteRegistration(id) {
+            if(confirm('Yakin ingin menghapus pendaftaran peserta ini?')) {
+                await supabase.from('registrations').delete().eq('id', id);
+                loadData();
+            }
+        }
+
+        // RENDER EVENTS
+        function renderEvents() {
+            const tbody = document.getElementById('eventsTableBody');
+            if (currentEvents.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-8 text-center text-slate-400">Belum ada kelas yang ditambahkan.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = currentEvents.map(ev => `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="px-6 py-4">
+                        <div class="font-bold text-dark">${ev.title}</div>
+                        <div class="text-xs text-slate-400 mt-1">${ev.mentors ? ev.mentors.name : 'Tanpa Mentor'}</div>
+                    </td>
+                    <td class="px-6 py-4 text-slate-500">${formatDate(ev.event_date)}</td>
+                    <td class="px-6 py-4"><span class="px-2 py-1 bg-brand-50 text-brand-600 rounded text-xs font-bold">${ev.event_type}</span></td>
+                    <td class="px-6 py-4 font-medium text-dark">${formatRupiah(ev.price)}</td>
+                    <td class="px-6 py-4 text-right">
+                        <button onclick="editEvent('${ev.id}')" class="text-blue-500 hover:text-blue-700 mx-1"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button onclick="deleteEvent('${ev.id}')" class="text-red-500 hover:text-red-700 mx-1"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // RENDER MENTORS
+        function renderMentors() {
+            const grid = document.getElementById('mentorsGrid');
+            if (currentMentors.length === 0) {
+                grid.innerHTML = '<div class="col-span-full py-8 text-center text-slate-400">Belum ada mentor yang ditambahkan.</div>';
+                return;
+            }
+
+            grid.innerHTML = currentMentors.map(m => `
+                <div class="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm text-center relative group">
+                    <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button onclick="editMentor('${m.id}')" class="text-blue-500 mx-1 bg-white p-1 rounded shadow"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button onclick="deleteMentor('${m.id}')" class="text-red-500 mx-1 bg-white p-1 rounded shadow"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                    <div class="w-24 h-24 mx-auto rounded-full overflow-hidden mb-4 border-2 border-slate-100 bg-slate-50">
+                        ${m.image_url ? `<img src="${m.image_url}" class="w-full h-full object-cover">` : '<i class="fa-solid fa-user text-3xl text-slate-300 mt-6"></i>'}
+                    </div>
+                    <h4 class="font-display font-bold text-dark">${m.name}</h4>
+                    <p class="text-xs text-brand-600 font-medium mt-1">${m.title}</p>
+                </div>
+            `).join('');
+        }
+
+        function populateMentorDropdown() {
+            const select = document.getElementById('eventMentor');
+            select.innerHTML = '<option value="">Pilih Mentor...</option>' + 
+                currentMentors.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+        }
+
+        // --- DYNAMIC ROW HELPERS ---
+        function makeRow(containerId, fields, removeBtn = true) {
+            const container = document.getElementById(containerId);
+            const row = document.createElement('div');
+            row.className = 'flex gap-2 items-start';
+            row.innerHTML = fields.map(f =>
+                `<input type="${f.type || 'text'}" placeholder="${f.placeholder}" class="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 focus:ring-2 focus:ring-brand-500 outline-none" data-key="${f.key}" value="${f.value || ''}">`
+            ).join('') + (removeBtn ? `<button type="button" onclick="this.parentElement.remove()" class="text-red-400 hover:text-red-600 px-1 pt-1.5 shrink-0"><i class="fa-solid fa-xmark"></i></button>` : '');
+            container.appendChild(row);
+        }
+
+        function addAccessLinkRow(val = {}) {
+            makeRow('accessLinksContainer', [
+                { key: 'label', placeholder: 'Label (mis: Grup WhatsApp)', value: val.label || '' },
+                { key: 'url',   placeholder: 'https://...', type: 'url', value: val.url || '' }
+            ]);
+        }
+        function addMaterialRow(val = {}) {
+            makeRow('materialsContainer', [
+                { key: 'name', placeholder: 'Nama file (mis: Slide.pdf)', value: val.name || '' },
+                { key: 'url',  placeholder: 'URL Unduhan / Link', type: 'url', value: val.url || '' },
+                { key: 'size', placeholder: 'Ukuran (mis: 2.8 MB)', value: val.size || '' }
+            ]);
+        }
+        function addBonusRow(val = {}) {
+            makeRow('bonusesContainer', [
+                { key: 'name', placeholder: 'Nama bonus (mis: E-Book...)', value: val.name || '' },
+                { key: 'url',  placeholder: 'URL Unduhan / Link', type: 'url', value: val.url || '' },
+                { key: 'size', placeholder: 'Ukuran / Ket. (mis: 3.2 MB)', value: val.size || '' }
+            ]);
+        }
+
+        function collectRows(containerId) {
+            const rows = document.querySelectorAll(`#${containerId} > div`);
+            return Array.from(rows).map(row => {
+                const obj = {};
+                row.querySelectorAll('input[data-key]').forEach(inp => { obj[inp.dataset.key] = inp.value.trim(); });
+                return obj;
+            }).filter(obj => Object.values(obj).some(v => v !== ''));
+        }
+
+        function populateRows(containerId, addFn, dataArr) {
+            document.getElementById(containerId).innerHTML = '';
+            (dataArr || []).forEach(item => addFn(item));
+        }
+
+        // --- EVENT ACTIONS ---
+        function openEventModal() {
+            document.getElementById('eventForm').reset();
+            document.getElementById('eventId').value = '';
+            document.getElementById('eventModalTitle').textContent = 'Tambah Kelas';
+            populateRows('accessLinksContainer', addAccessLinkRow, []);
+            populateRows('materialsContainer', addMaterialRow, []);
+            populateRows('bonusesContainer', addBonusRow, []);
+            document.getElementById('eventModal').style.display = 'flex';
+        }
+        function closeEventModal() { document.getElementById('eventModal').style.display = 'none'; }
+        
+        function editEvent(id) {
+            const ev = currentEvents.find(e => e.id === id);
+            if(!ev) return;
+            document.getElementById('eventId').value = ev.id;
+            document.getElementById('eventTitle').value = ev.title;
+            document.getElementById('eventDesc').value = ev.description || '';
+            document.getElementById('eventDate').value = ev.event_date ? ev.event_date.split('T')[0] : '';
+            document.getElementById('eventPrice').value = ev.price;
+            document.getElementById('eventType').value = ev.event_type || 'ONLINE';
+            document.getElementById('eventMentor').value = ev.mentor_id || '';
+            document.getElementById('eventImage').value = ev.image_url || '';
+            // Populate dynamic sections
+            populateRows('accessLinksContainer', addAccessLinkRow, ev.access_links || []);
+            populateRows('materialsContainer', addMaterialRow, ev.materials || []);
+            populateRows('bonusesContainer', addBonusRow, ev.bonuses || []);
+            document.getElementById('eventModalTitle').textContent = 'Edit Kelas';
+            document.getElementById('eventModal').style.display = 'flex';
+        }
+
+        document.getElementById('eventForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('saveEventBtn');
+            btn.innerHTML = 'Menyimpan...'; btn.disabled = true;
+
+            const id = document.getElementById('eventId').value;
+            const payload = {
+                title: document.getElementById('eventTitle').value,
+                description: document.getElementById('eventDesc').value,
+                event_date: document.getElementById('eventDate').value || null,
+                price: parseFloat(document.getElementById('eventPrice').value) || 0,
+                event_type: document.getElementById('eventType').value,
+                mentor_id: document.getElementById('eventMentor').value || null,
+                image_url: document.getElementById('eventImage').value || null,
+                access_links: collectRows('accessLinksContainer'),
+                materials:    collectRows('materialsContainer'),
+                bonuses:      collectRows('bonusesContainer')
+            };
+
+            try {
+                if (id) {
+                    await supabase.from('events').update(payload).eq('id', id);
+                } else {
+                    await supabase.from('events').insert([payload]);
+                }
+                closeEventModal();
+                loadData();
+            } catch (err) {
+                console.error(err);
+                alert('Gagal menyimpan data: ' + (err.message || err));
+            }
+            
+            btn.innerHTML = 'Simpan'; btn.disabled = false;
+        });
+
+        async function deleteEvent(id) {
+            if(confirm('Yakin ingin menghapus kelas ini?')) {
+                await supabase.from('events').delete().eq('id', id);
+                loadData();
+            }
+        }
+
+        // --- MENTOR ACTIONS ---
+        function openMentorModal() {
+            document.getElementById('mentorForm').reset();
+            document.getElementById('mentorId').value = '';
+            document.getElementById('mentorModalTitle').textContent = 'Tambah Mentor';
+            document.getElementById('mentorModal').style.display = 'flex';
+        }
+        function closeMentorModal() { document.getElementById('mentorModal').style.display = 'none'; }
+
+        function editMentor(id) {
+            const m = currentMentors.find(e => e.id === id);
+            if(!m) return;
+            document.getElementById('mentorId').value = m.id;
+            document.getElementById('mentorName').value = m.name;
+            document.getElementById('mentorTitle').value = m.title || '';
+            document.getElementById('mentorImage').value = m.image_url || '';
+            document.getElementById('mentorModalTitle').textContent = 'Edit Mentor';
+            document.getElementById('mentorModal').style.display = 'flex';
+        }
+
+        document.getElementById('mentorForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('saveMentorBtn');
+            btn.innerHTML = 'Menyimpan...'; btn.disabled = true;
+
+            const id = document.getElementById('mentorId').value;
+            const payload = {
+                name: document.getElementById('mentorName').value,
+                title: document.getElementById('mentorTitle').value,
+                image_url: document.getElementById('mentorImage').value || null
+            };
+
+            try {
+                if (id) {
+                    await supabase.from('mentors').update(payload).eq('id', id);
+                } else {
+                    await supabase.from('mentors').insert([payload]);
+                }
+                closeMentorModal();
+                loadData();
+            } catch (err) { alert('Gagal menyimpan data.'); }
+            
+            btn.innerHTML = 'Simpan'; btn.disabled = false;
+        });
+
+        async function deleteMentor(id) {
+            if(confirm('Yakin ingin menghapus mentor ini?')) {
+                await supabase.from('mentors').delete().eq('id', id);
+                loadData();
+            }
+        }
+
+
+
+        // Initialize
+        loadData();
+    </script>
+</body>
+</html>

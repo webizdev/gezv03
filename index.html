@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GenZ Syar'ie - Platform Edukasi dan Event Islami Interaktif">
+    <meta name="keywords" content="GenZ Syar'ie, Edukasi Islami, Event Islami, Pemuda Hijrah, Kajian Islam">
+    <meta property="og:title" content="GenZ Syar'ie - Event & Edukasi">
+    <meta property="og:description" content="GenZ Syar'ie - Platform Edukasi dan Event Islami Interaktif">
+    <meta property="og:image" content="https://genzsyarie.org/assets/og.png">
+    <meta property="og:url" content="https://genzsyarie.org/">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <title>GenZ Syar'ie - Event & Edukasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6', // Teal main
+                            600: '#0d9488',
+                            900: '#134e4a',
+                        },
+                        dark: '#0f172a'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+        .hero-bg {
+            background-color: transparent;
+            background-image: radial-gradient(#ccfbf1 1.5px, transparent 1.5px);
+            background-size: 32px 32px;
+        }
+        @keyframes blob {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(30px, -50px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+        .animate-blob {
+            animation: blob 10s infinite alternate ease-in-out;
+        }
+        .animation-delay-2000 {
+            animation-delay: 2s;
+        }
+        .animation-delay-4000 {
+            animation-delay: 4s;
+        }
+    </style>
+    <!-- Supabase CDN & Config -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase-config.js"></script>
+</head>
+<body class="font-sans text-slate-600 antialiased bg-slate-50">
+    <!-- Animated Bouncing Balls Canvas -->
+    <canvas id="bouncing-balls" class="fixed inset-0 w-full h-full pointer-events-none z-[0] opacity-70"></canvas>
+
+    <nav class="fixed w-full bg-white/90 backdrop-blur-md border-b border-slate-100 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-brand-500 text-white flex items-center justify-center font-display font-bold text-lg">G</div>
+                    <span class="font-display font-bold text-xl text-dark tracking-tight">GenZ<span class="text-brand-500">Syar'ie</span></span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="text-sm font-medium text-slate-600 hover:text-brand-500 transition-colors">Beranda</a>
+                    <a href="#about" class="text-sm font-medium text-slate-600 hover:text-brand-500 transition-colors">Tentang Kami</a>
+                    <a href="#events" class="text-sm font-medium text-slate-600 hover:text-brand-500 transition-colors">Program & Kelas</a>
+                    <a href="#mentors" class="text-sm font-medium text-slate-600 hover:text-brand-500 transition-colors">Mentor</a>
+                </div>
+
+                <div id="navAuthButtons" class="hidden md:flex items-center gap-4">
+                    <a href="login.html" class="text-sm font-medium text-slate-600 hover:text-dark">Masuk</a>
+                    <a href="register.html" class="text-sm font-medium bg-dark text-white px-5 py-2.5 rounded-full hover:bg-slate-800 transition-colors shadow-sm">Daftar Sekarang</a>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button onclick="toggleMobileMenu()" class="text-slate-600 hover:text-dark p-2 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu Drawer -->
+    <div id="mobile-menu" class="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm hidden transition-all duration-300 md:hidden">
+        <div class="fixed top-0 right-0 bottom-0 w-4/5 max-w-sm bg-white p-6 shadow-2xl flex flex-col justify-between">
+            <div class="space-y-6">
+                <!-- Header of Drawer -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-lg bg-brand-500 text-white flex items-center justify-center font-display font-bold text-lg">G</div>
+                        <span class="font-display font-bold text-xl text-dark tracking-tight">GenZ<span class="text-brand-500">Syar'ie</span></span>
+                    </div>
+                    <button onclick="toggleMobileMenu()" class="text-slate-500 hover:text-dark p-2 focus:outline-none">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+                
+                <!-- Nav Links inside Drawer -->
+                <div class="flex flex-col space-y-4 pt-4">
+                    <a href="#home" onclick="toggleMobileMenu()" class="text-base font-semibold text-slate-600 hover:text-brand-500 transition-colors py-2 border-b border-slate-50">Beranda</a>
+                    <a href="#about" onclick="toggleMobileMenu()" class="text-base font-semibold text-slate-600 hover:text-brand-500 transition-colors py-2 border-b border-slate-50">Tentang Kami</a>
+                    <a href="#events" onclick="toggleMobileMenu()" class="text-base font-semibold text-slate-600 hover:text-brand-500 transition-colors py-2 border-b border-slate-50">Program & Kelas</a>
+                    <a href="#mentors" onclick="toggleMobileMenu()" class="text-base font-semibold text-slate-600 hover:text-brand-500 transition-colors py-2 border-b border-slate-50">Mentor</a>
+                </div>
+            </div>
+
+            <!-- Dynamic Auth Buttons in Drawer -->
+            <div id="mobileNavAuthButtons" class="space-y-3 pt-6 border-t border-slate-100">
+                <a href="login.html" class="block text-center w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-xl transition-all text-sm mb-2">Masuk</a>
+                <a href="register.html" class="block text-center w-full bg-brand-500 hover:bg-brand-600 text-white font-semibold py-2.5 rounded-xl transition-all shadow-lg shadow-brand-500/20 text-sm">Daftar Sekarang</a>
+            </div>
+        </div>
+    </div>
+
+    <section id="home" class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-3xl mx-auto">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 border border-brand-100 text-brand-600 text-sm font-medium mb-8">
+                    <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
+                    Pendaftaran Kelas Batch #4 Telah Dibuka!
+                </div>
+                <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-dark tracking-tight mb-6 leading-tight">
+                    Relevan dengan Zaman, <br/>
+                    <span class="text-brand-500 relative">
+                        Mantap dengan Iman
+                        <svg class="absolute -bottom-2 w-full h-3 text-brand-100 -z-10" viewBox="0 0 100 10" preserveAspectRatio="none">
+                            <path d="M0 5 Q 50 10 100 5 L 100 10 L 0 10 Z" fill="currentColor"></path>
+                        </svg>
+                    </span>
+                </h1>
+                <p class="text-lg text-slate-600 mb-10 leading-relaxed max-w-2xl mx-auto">
+                    Wadah edukasi, mentoring, dan event interaktif yang dirancang khusus untuk generasi muda. Belajar agama jadi lebih asik, mudah dipahami, dan relevan dengan tantangan masa kini.
+                </p>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="#events" class="w-full sm:w-auto px-8 py-4 bg-brand-500 text-white rounded-full font-medium text-lg hover:bg-brand-600 transition-all shadow-lg shadow-brand-500/30 flex items-center justify-center gap-2">
+                        Lihat Jadwal Kelas <i class="fa-solid fa-arrow-right text-sm"></i>
+                    </a>
+                    <a href="#about" class="w-full sm:w-auto px-8 py-4 bg-white text-dark border border-slate-200 rounded-full font-medium text-lg hover:bg-slate-50 hover:border-slate-300 transition-all flex items-center justify-center">
+                        Pelajari Lebih Lanjut
+                    </a>
+                </div>
+                
+                <div class="mt-16 pt-10 border-t border-slate-200/60 flex flex-wrap justify-center items-center gap-8 text-sm font-medium text-slate-500">
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-users text-brand-500"></i> 500+ Alumni</div>
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-chalkboard-user text-brand-500"></i> 20+ Mentor Ahli</div>
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-star text-brand-500"></i> 4.9/5 Rating Peserta</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="py-20 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <h2 class="font-display text-3xl font-bold text-dark mb-4">Mengapa Memilih GenZ Syar'ie?</h2>
+                <p class="text-slate-600">Pendekatan belajar yang kami rancang tidak hanya sekadar mendengarkan ceramah, tapi juga interaktif dan aplikatif.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="bg-white/80 backdrop-blur-sm rounded-3xl p-8 border border-slate-100 hover:border-brand-300 hover:-translate-y-2 hover:shadow-xl hover:shadow-brand-500/10 transition-all duration-300 relative group overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-br from-brand-50/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div class="relative z-10">
+                        <div class="w-14 h-14 bg-brand-50 rounded-2xl shadow-sm flex items-center justify-center text-brand-500 text-2xl mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <i class="fa-solid fa-comments"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-dark mb-3">Pembahasan Relatable</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            Materi disesuaikan dengan isu-isu terkini yang dihadapi anak muda: dari adab bersosial media, kesehatan mental, hingga produktivitas.
+                        </p>
+                    </div>
+                </div>
+                <!-- Feature 2 -->
+                <div class="bg-white/80 backdrop-blur-sm rounded-3xl p-8 border border-slate-100 hover:border-blue-300 hover:-translate-y-2 hover:shadow-xl hover:shadow-blue-500/10 transition-all duration-300 relative group overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-br from-blue-50/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div class="relative z-10">
+                        <div class="w-14 h-14 bg-blue-50 rounded-2xl shadow-sm flex items-center justify-center text-blue-500 text-2xl mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <i class="fa-solid fa-hand-holding-heart"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-dark mb-3">Komunitas Positif</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            Bergabung dengan jejaring pertemanan yang saling mendukung dalam kebaikan (circle positif) untuk saling mengingatkan.
+                        </p>
+                    </div>
+                </div>
+                <!-- Feature 3 -->
+                <div class="bg-white/80 backdrop-blur-sm rounded-3xl p-8 border border-slate-100 hover:border-brand-300 hover:-translate-y-2 hover:shadow-xl hover:shadow-brand-500/10 transition-all duration-300 relative group overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-br from-brand-50/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <div class="relative z-10">
+                        <div class="w-14 h-14 bg-brand-50 rounded-2xl shadow-sm flex items-center justify-center text-brand-500 text-2xl mb-6 group-hover:scale-110 transition-transform duration-300">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-dark mb-3">Mentor Kredibel & Asik</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            Dibimbing langsung oleh para asatidz dan praktisi muda yang berilmu, berpengalaman, dan punya gaya penyampaian santai.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="events" class="py-20 bg-slate-50/60 backdrop-blur-lg relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+                <div class="max-w-2xl">
+                    <h2 class="font-display text-3xl font-bold text-dark mb-4">Program & Kelas Terdekat</h2>
+                    <p class="text-slate-600">Pilih kelas yang sesuai dengan kebutuhanmu. Tersedia opsi online (Zoom) maupun offline.</p>
+                </div>
+                <a href="#" class="text-brand-600 font-medium hover:text-brand-700 flex items-center gap-2 group whitespace-nowrap">
+                    Lihat Semua Kelas 
+                    <i class="fa-solid fa-arrow-right text-sm transition-transform group-hover:translate-x-1"></i>
+                </a>
+            </div>
+
+            <div id="eventsContainer" class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="col-span-full py-8 text-center text-slate-400">
+                    <i class="fa-solid fa-spinner fa-spin mr-2"></i> Memuat program & kelas...
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="mentors" class="py-20 bg-white/60 backdrop-blur-lg relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <h2 class="font-display text-3xl font-bold text-dark mb-4">Mentor Kami</h2>
+                <p class="text-slate-600">Belajar langsung dari praktisi dan pemateri yang kompeten di bidangnya, dengan gaya bahasa yang mudah dipahami.</p>
+            </div>
+
+            <div id="mentorsContainer" class="grid grid-cols-2 md:grid-cols-5 gap-6 text-center">
+                <div class="col-span-full py-8 text-center text-slate-400">
+                    <i class="fa-solid fa-spinner fa-spin mr-2"></i> Memuat data mentor...
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 bg-dark relative overflow-hidden">
+        <!-- Abstract Shapes -->
+        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-brand-500/20 blur-3xl"></div>
+        <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-brand-400/10 blur-3xl"></div>
+        
+        <div class="max-w-4xl mx-auto px-4 text-center relative z-10">
+            <h2 class="font-display text-3xl md:text-4xl font-bold text-white mb-6">Siap Menjadi Versi Terbaik Dirimu?</h2>
+            <p class="text-slate-300 text-lg mb-10 max-w-2xl mx-auto">
+                Jangan tunggu nanti untuk mulai belajar. Gabung bersama ratusan pemuda lainnya di komunitas GenZ Syar'ie hari ini.
+            </p>
+            <a href="#" class="inline-flex px-8 py-4 bg-brand-500 text-white rounded-full font-medium text-lg hover:bg-brand-400 transition-colors shadow-lg shadow-brand-500/20">
+                Buat Akun Gratis Sekarang
+            </a>
+        </div>
+    </section>
+
+    <footer class="bg-white/80 backdrop-blur-lg pt-16 pb-8 border-t border-slate-100 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="w-8 h-8 rounded-lg bg-brand-500 text-white flex items-center justify-center font-display font-bold text-lg">G</div>
+                        <span class="font-display font-bold text-xl text-dark tracking-tight">GenZ<span class="text-brand-500">Syar'ie</span></span>
+                    </div>
+                    <p class="text-slate-500 text-sm leading-relaxed max-w-xs mb-6">
+                        Wadah edukasi dan event interaktif yang memadukan nilai keislaman dengan gaya hidup pemuda masa kini.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:bg-brand-50 hover:text-brand-500 transition-colors">
+                            <i class="fa-brands fa-instagram text-lg"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:bg-brand-50 hover:text-brand-500 transition-colors">
+                            <i class="fa-brands fa-tiktok text-lg"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 hover:bg-brand-50 hover:text-brand-500 transition-colors">
+                            <i class="fa-brands fa-youtube text-lg"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-display font-bold text-dark mb-4">Navigasi</h4>
+                    <ul class="space-y-3 text-sm text-slate-500">
+                        <li><a href="#home" class="hover:text-brand-500 transition-colors">Beranda</a></li>
+                        <li><a href="#about" class="hover:text-brand-500 transition-colors">Tentang Kami</a></li>
+                        <li><a href="#events" class="hover:text-brand-500 transition-colors">Jadwal Kelas</a></li>
+                        <li><a href="#mentors" class="hover:text-brand-500 transition-colors">Mentor</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-display font-bold text-dark mb-4">Bantuan</h4>
+                    <ul class="space-y-3 text-sm text-slate-500">
+                        <li><a href="#" class="hover:text-brand-500 transition-colors">FAQ</a></li>
+                        <li><a href="#" class="hover:text-brand-500 transition-colors">Cara Mendaftar</a></li>
+                        <li><a href="#" class="hover:text-brand-500 transition-colors">Syarat & Ketentuan</a></li>
+                        <li><a href="#" class="hover:text-brand-500 transition-colors">Hubungi Kami</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="pt-8 border-t border-slate-100 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+                <p>&copy; 2026 GenZ Syar'ie. Hak Cipta Dilindungi.</p>
+                <p>Dibuat dengan ❤️ di Samarinda.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bouncing Balls Script -->
+    <script>
+        const canvas = document.getElementById('bouncing-balls');
+        const ctx = canvas.getContext('2d');
+        
+        let width, height;
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        const balls = [];
+        // Pastel colors matching theme
+        const colors = ['rgba(20, 184, 166, 0.5)', 'rgba(45, 212, 191, 0.5)', 'rgba(52, 211, 153, 0.5)', 'rgba(56, 189, 248, 0.5)'];
+
+        class Ball {
+            constructor() {
+                this.radius = Math.random() * 3 + 2;
+                this.x = Math.random() * (width - this.radius * 2) + this.radius;
+                this.y = Math.random() * (height - this.radius * 2) + this.radius;
+                this.dx = (Math.random() - 0.5) * 1.5;
+                this.dy = (Math.random() - 0.5) * 1.5;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.closePath();
+            }
+            update() {
+                if (this.x + this.radius > width || this.x - this.radius < 0) this.dx = -this.dx;
+                if (this.y + this.radius > height || this.y - this.radius < 0) this.dy = -this.dy;
+                this.x += this.dx;
+                this.y += this.dy;
+                this.draw();
+            }
+        }
+
+        // Create 100 balls
+        for (let i = 0; i < 100; i++) {
+            balls.push(new Ball());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            balls.forEach(ball => ball.update());
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+    <script src="js/app.js"></script>
+</body>
+</html>

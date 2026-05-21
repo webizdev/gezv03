@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GenZ Syar'ie - Platform Edukasi dan Event Islami Interaktif">
+    <meta name="keywords" content="GenZ Syar'ie, Edukasi Islami, Event Islami, Pemuda Hijrah, Kajian Islam">
+    <meta property="og:title" content="GenZ Syar'ie - Event & Edukasi">
+    <meta property="og:description" content="GenZ Syar'ie - Platform Edukasi dan Event Islami Interaktif">
+    <meta property="og:image" content="https://genzsyarie.org/assets/og.png">
+    <meta property="og:url" content="https://genzsyarie.org/">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/png" href="assets/favicon.png">
+    <title>Login Admin - GenZ Syar'ie</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            900: '#134e4a',
+                        },
+                        dark: '#0f172a'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html { scroll-behavior: smooth; }
+    </style>
+    <!-- Supabase CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Config -->
+    <script src="js/supabase-config.js"></script>
+</head>
+<body class="font-sans text-slate-600 antialiased bg-slate-50 min-h-screen flex items-center justify-center relative overflow-y-auto overflow-x-hidden py-6 sm:py-12">
+    <!-- Animated Bouncing Balls Canvas -->
+    <canvas id="bouncing-balls" class="fixed inset-0 w-full h-full pointer-events-none z-[0] opacity-70"></canvas>
+
+    <div class="relative z-10 w-full max-w-md px-4 sm:px-6">
+        <div class="bg-white/80 backdrop-blur-xl rounded-2xl sm:rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-2xl">
+            <div class="text-center mb-6 sm:mb-8">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-brand-500 text-white flex items-center justify-center font-display font-bold text-xl sm:text-2xl mx-auto mb-3 sm:mb-4">G</div>
+                <h1 class="font-display text-xl sm:text-2xl font-bold text-dark">Login Masuk</h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1.5 sm:mt-2">Masukkan email dan password untuk mengakses dashboard</p>
+            </div>
+            
+            <form id="loginForm" class="space-y-4 sm:space-y-6">
+                <div>
+                    <label for="email" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1 sm:mb-2">Email</label>
+                    <input type="email" id="email" required class="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all bg-white/50 backdrop-blur-sm text-sm sm:text-base" />
+                </div>
+                <div>
+                    <label for="password" class="block text-xs sm:text-sm font-medium text-slate-700 mb-1 sm:mb-2">Password</label>
+                    <input type="password" id="password" required class="w-full px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all bg-white/50 backdrop-blur-sm text-sm sm:text-base" />
+                </div>
+                
+                <div id="errorMessage" class="text-red-500 text-xs sm:text-sm hidden text-center bg-red-50 py-2 sm:py-2.5 rounded-lg border border-red-100">Password salah!</div>
+                
+                <button type="submit" id="submitBtn" class="w-full bg-brand-500 hover:bg-brand-600 text-white font-medium py-2.5 sm:py-3 rounded-xl transition-all shadow-lg shadow-brand-500/30 flex items-center justify-center gap-2 text-sm sm:text-base">
+                    Masuk Dashboard
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center space-y-4">
+                <div class="text-sm text-slate-500">
+                    Belum punya akun? <a href="register.html" class="font-bold text-brand-600 hover:text-brand-700 transition-colors">Daftar sekarang</a>
+                </div>
+                <div>
+                    <a href="index.html" class="text-sm text-slate-500 hover:text-brand-600 transition-colors"><i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Beranda</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bouncing Balls Script -->
+    <script>
+        const canvas = document.getElementById('bouncing-balls');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        const balls = [];
+        const colors = ['rgba(20, 184, 166, 0.5)', 'rgba(45, 212, 191, 0.5)', 'rgba(52, 211, 153, 0.5)', 'rgba(56, 189, 248, 0.5)'];
+
+        class Ball {
+            constructor() {
+                this.radius = Math.random() * 3 + 2;
+                this.x = Math.random() * (width - this.radius * 2) + this.radius;
+                this.y = Math.random() * (height - this.radius * 2) + this.radius;
+                this.dx = (Math.random() - 0.5) * 1.5;
+                this.dy = (Math.random() - 0.5) * 1.5;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.closePath();
+            }
+            update() {
+                if (this.x + this.radius > width || this.x - this.radius < 0) this.dx = -this.dx;
+                if (this.y + this.radius > height || this.y - this.radius < 0) this.dy = -this.dy;
+                this.x += this.dx;
+                this.y += this.dy;
+                this.draw();
+            }
+        }
+
+        for (let i = 0; i < 50; i++) {
+            balls.push(new Ball());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            balls.forEach(ball => ball.update());
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+
+    <!-- Login Logic -->
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const btn = document.getElementById('submitBtn');
+            const errorMsg = document.getElementById('errorMessage');
+
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memeriksa...';
+            btn.disabled = true;
+            errorMsg.classList.add('hidden');
+
+            try {
+                const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+
+                // Set admin session if super admin
+                const adminEmails = ['admin@webiz.my.id', 'hairilbjp@gmail.com'];
+                if (adminEmails.includes(email)) {
+                    sessionStorage.setItem('admin_logged_in', 'true');
+                    window.location.href = 'admin.html';
+                } else {
+                    const params = new URLSearchParams(window.location.search);
+                    const redirect = params.get('redirect');
+                    window.location.href = redirect ? decodeURIComponent(redirect) : 'dashboard.html';
+                }
+            } catch (err) {
+                console.error('Login error:', err);
+                errorMsg.textContent = err.message || 'Email atau password salah.';
+                errorMsg.classList.remove('hidden');
+                btn.innerHTML = 'Masuk Dashboard';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
